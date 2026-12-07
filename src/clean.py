@@ -32,6 +32,13 @@ Cleaning happens in data/clean, a copy of data/raw. data/raw is never changed.
     python src/clean.py remove-copies --reason "near copy"
         Keeps one photo of each pair on the copies sheet and moves the other.
 
+    python src/clean.py show-copies
+        Draws each photo removed as a near copy (left) next to the photo it
+        copies (right), numbered per category, into results/cleaning/copies_review/.
+
+    python src/clean.py put-back kimbap 3 17
+        Puts the removed copies with those numbers back into data/clean.
+
     python src/clean.py add-new
         Copies photos from data/raw into data/clean that are in neither
         data/clean nor data/removed, such as photos from a new search phrase.
@@ -440,6 +447,83 @@ def remove_copies(args):
     move_out(decided("copies.txt", choose), args.reason)
 
 
+def copies_list():
+    """The photos removed as near copies, in a fixed order, by category."""
+    record = OUT / "decided" / "copies.txt"
+    if not record.exists():
+        sys.exit("No copies were removed yet (results/cleaning/decided/copies.txt).")
+    by_category = defaultdict(list)
+    for line in record.read_text().splitlines():
+        if not line.strip():
+            continue
+        category, _, rest = line.strip().partition("/")
+        category = RENAMED.get(category, category)
+        by_category[category].append(f"{category}/{rest}")
+    return by_category
+
+
+def show_copies(args):
+    by_category = copies_list()
+    names = [n for c in sorted(by_category) for n in by_category[c]]
+    removed = [REMOVED / n if (REMOVED / n).exists() else CLEAN / n for n in names]
+    kept = [p for paths in images_by_class(CLEAN).values() for p in paths]
+
+    features = describe(removed + kept)
+    unit = features / np.linalg.norm(features, axis=1, keepdims=True)
+    unit = np.nan_to_num(unit)
+    similarity = unit[:len(removed)] @ unit[len(removed):].T
+    for i, path in enumerate(removed):  # a photo put back is not its own copy
+        if path.parent.parent == CLEAN:
+            similarity[i, kept.index(path)] = -1
+    closest = similarity.argmax(1)
+
+    folder = OUT / "copies_review"
+    if folder.exists():
+        shutil.rmtree(folder)
+    pairs = PER_SHEET // 2
+    start = 0
+    for category in sorted(by_category):
+        count = len(by_category[category])
+        rows = list(range(start, start + count))
+        start += count
+        pages = (count + pairs - 1) // pairs
+        for page in range(pages):
+            items = []
+            for number, i in enumerate(rows[page * pairs:(page + 1) * pairs],
+                                       start=page * pairs + 1):
+                back = removed[i].parent.parent == CLEAN
+                items.append((removed[i], [f"{number}. " + ("put back" if back else "removed"),
+                                           removed[i].name]))
+                match = kept[closest[i]]
+                items.append((match, [f"kept, {similarity[i, closest[i]]:.2f}, "
+                                      f"{match.parent.name}", match.name]))
+            out = draw_sheet(items, f"{category}: removed copy (left) and the photo it "
+                                    f"copies (right), sheet {page + 1} of {pages}",
+                             folder / f"{category}_{page + 1:02d}.png")
+            print(f"wrote {out.relative_to(ROOT)}")
+    print("\nIn each pair, the left photo was removed and the right one kept. To put "
+          "a removed photo back, use its number with `clean.py put-back`.")
+
+
+def put_back(args):
+    by_category = copies_list()
+    if args.category not in by_category:
+        sys.exit(f"No copies were removed from {args.category!r}. "
+                 f"Categories with copies: {', '.join(sorted(by_category))}")
+    names = by_category[args.category]
+    for number in args.numbers:
+        if not 1 <= number <= len(names):
+            print(f"  there is no number {number} for {args.category}")
+            continue
+        name = names[number - 1]
+        if (CLEAN / name).exists():
+            print(f"  {number}. {name} is already back")
+            continue
+        (CLEAN / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(REMOVED / name), str(CLEAN / name))
+        print(f"  {number}. put {name} back into data/clean")
+
+
 def add_new(args):
     added = Counter()
     for name, paths in images_by_class(RAW).items():
@@ -502,11 +586,17 @@ def main():
     copies = commands.add_parser("remove-copies",
                                  help="keep one photo of each pair on the copies sheet")
     copies.add_argument("--reason", required=True)
+    commands.add_parser("show-copies",
+                        help="draw each removed copy next to the photo it copies")
+    back = commands.add_parser("put-back", help="put removed copies back, by number")
+    back.add_argument("category")
+    back.add_argument("numbers", nargs="+", type=int)
     commands.add_parser("add-new", help="copy new photos from data/raw into data/clean")
     commands.add_parser("count", help="how many you removed, by class and by reason")
     args = parser.parse_args()
     {"look": look, "suspects": suspects, "remove": remove, "remove-suspects": remove_suspects,
-     "remove-copies": remove_copies, "add-new": add_new,
+     "remove-copies": remove_copies, "show-copies": show_copies,
+     "put-back": put_back, "add-new": add_new,
      "count": count}[args.command](args)
 
 
