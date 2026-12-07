@@ -53,7 +53,9 @@
         "eggs_benedict"
       ],
       "food101_n": 150,
-      "web": {}
+      "web": {
+        "boiled eggs": 150
+      }
     },
     "rice_with_protein": {
       "food101": [],

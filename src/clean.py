@@ -23,6 +23,10 @@ Cleaning happens in data/clean, a copy of data/raw. data/raw is never changed.
         one into data/removed/log.csv with the reason. Nothing is deleted, so a
         file can always be put back by moving it.
 
+    python src/clean.py add-new
+        Copies photos from data/raw into data/clean that are in neither
+        data/clean nor data/removed, such as photos from a new search phrase.
+
     python src/clean.py count
         How many photos each category had, how many were removed, and for what
         reasons.
@@ -337,6 +341,22 @@ def remove(args):
             print(f"data/clean/{folder.name} is now empty, so it is no longer a category")
 
 
+def add_new(args):
+    added = Counter()
+    for name, paths in images_by_class(RAW).items():
+        for path in paths:
+            relative = Path(name) / path.name
+            if (CLEAN / relative).exists() or (REMOVED / relative).exists():
+                continue
+            (CLEAN / name).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, CLEAN / relative)
+            added[name] += 1
+    if not added:
+        print("no new photos in data/raw")
+    for name, number in sorted(added.items()):
+        print(f"added {number} new photo(s) to data/clean/{name}")
+
+
 def count(args):
     downloaded = {k: len(v) for k, v in images_by_class(RAW).items()}
     kept = {k: len(v) for k, v in images_by_class(CLEAN).items()}
@@ -375,9 +395,11 @@ def main():
     removing.add_argument("files", nargs="+", help="category/file, e.g. kimbap/web_kimbap_0012.jpg, or a pattern such as \"eggs/f101_omelette_*\"")
     removing.add_argument("--reason", required=True,
                           help="why it is removed")
+    commands.add_parser("add-new", help="copy new photos from data/raw into data/clean")
     commands.add_parser("count", help="how many you removed, by class and by reason")
     args = parser.parse_args()
-    {"look": look, "suspects": suspects, "remove": remove, "count": count}[args.command](args)
+    {"look": look, "suspects": suspects, "remove": remove, "add-new": add_new,
+     "count": count}[args.command](args)
 
 
 if __name__ == "__main__":
