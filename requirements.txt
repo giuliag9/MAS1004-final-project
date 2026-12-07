@@ -6,6 +6,7 @@ matplotlib>=3.7
 torch>=2.6
 torchvision>=0.21
 requests>=2.31
+pillow-heif>=0.16   # reads iPhone (HEIC) photos
 # Other versions of these two crash or fail to search (found in Assignment 1).
 # src/collect.py refuses to run with anything else.
 ddgs==9.16.0
