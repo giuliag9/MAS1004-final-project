@@ -23,6 +23,15 @@ Cleaning happens in data/clean, a copy of data/raw. data/raw is never changed.
         one into data/removed/log.csv with the reason. Nothing is deleted, so a
         file can always be put back by moving it.
 
+    python src/clean.py remove-suspects kimbap 3 7 12 --reason "not kimbap"
+        Moves the photos with those numbers on the kimbap suspects sheet.
+        The files are written down in results/cleaning/decided/ the first
+        time, so running it again moves the same files, even after
+        `suspects` has been run again.
+
+    python src/clean.py remove-copies --reason "near copy"
+        Keeps one photo of each pair on the copies sheet and moves the other.
+
     python src/clean.py add-new
         Copies photos from data/raw into data/clean that are in neither
         data/clean nor data/removed, such as photos from a new search phrase.
@@ -55,6 +64,9 @@ THUMB = 180         # size of one picture on a sheet, in pixels
 COLUMNS = 8
 PER_SHEET = 48
 SUSPECTS = 32       # how many suspects to draw per class
+# Categories that were renamed: old folder name -> new one. Sheets and lists
+# made before the rename still use the old name.
+RENAMED = {"ramen": "noodles_ramen", "sandwich": "sandwich_burgers"}
 SAME = 0.95         # similarity above which two images count as near copies
 
 
@@ -311,6 +323,10 @@ def expand(names):
 
 
 def remove(args):
+    move_out(expand(args.files), args.reason)
+
+
+def move_out(files, reason):
     log = REMOVED / "log.csv"
     new_log = not log.exists()
     REMOVED.mkdir(parents=True, exist_ok=True)
@@ -320,7 +336,10 @@ def remove(args):
         writer = csv.writer(handle)
         if new_log:
             writer.writerow(["file", "class", "reason", "when"])
-        for name in expand(args.files):
+        for name in files:
+            category, _, rest = name.partition("/")
+            if not (CLEAN / name).exists() and category in RENAMED:
+                name = f"{RENAMED[category]}/{rest}"
             source = CLEAN / name
             if not source.exists():
                 print(f"  not found: data/clean/{name}. Write it as category/file, "
@@ -329,16 +348,96 @@ def remove(args):
             target = REMOVED / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(source), str(target))
-            writer.writerow([name, source.parent.name, args.reason,
+            writer.writerow([name, source.parent.name, reason,
                              datetime.now().isoformat(timespec="seconds")])
             moved += 1
             folders.add(source.parent)
             print(f"  moved {name}")
-    print(f"moved {moved} file(s) into data/removed/, reason: {args.reason}")
+    print(f"moved {moved} file(s) into data/removed/, reason: {reason}")
     for folder in folders:
         if not any(folder.iterdir()):
             folder.rmdir()
             print(f"data/clean/{folder.name} is now empty, so it is no longer a category")
+
+
+def decided(record, choose):
+    """The files to remove, chosen once and then always the same.
+
+    The first time, `choose()` picks them (from suspects.csv) and they are
+    written into `record`. After that, `record` is read instead, so running the
+    same cell again removes the same files even if suspects.csv has changed.
+    """
+    record = OUT / "decided" / record
+    if record.exists():
+        files = [line.strip() for line in record.read_text().splitlines() if line.strip()]
+        print(f"using the files chosen before, from {record.relative_to(ROOT)}")
+        return files
+    files = choose()
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("".join(f + "\n" for f in files))
+    return files
+
+
+def read_suspects():
+    table = OUT / "suspects" / "suspects.csv"
+    if not table.exists():
+        sys.exit("No suspects.csv yet. Run `clean.py suspects` first.")
+    with open(table, newline="") as handle:
+        return list(csv.reader(handle))[1:]
+
+
+def remove_suspects(args):
+    def choose():
+        rows = read_suspects()
+        labels = sorted({r[1] for r in rows if r[1] != "copy of"})
+        old_names = {new: old for old, new in RENAMED.items()}
+        if args.category not in labels and old_names.get(args.category) in labels:
+            args.category = old_names[args.category]
+        if args.category not in labels:
+            sys.exit(f"No category {args.category!r} in suspects.csv. "
+                     f"It has: {', '.join(labels)}")
+        by_rank = {int(r[2]): r[0] for r in rows if r[1] == args.category}
+        files = []
+        for rank in args.ranks:
+            if rank in by_rank:
+                files.append(by_rank[rank])
+                print(f"  number {rank} on the {args.category} sheet is {by_rank[rank]}")
+            else:
+                print(f"  there is no number {rank} on the {args.category} sheet")
+        return files
+    ranks = "_".join(str(r) for r in args.ranks)
+    move_out(decided(f"suspects_{args.category}_{ranks}.txt", choose), args.reason)
+
+
+def remove_copies(args):
+    def choose():
+        # Pairs that share a photo form one group of copies. From each group,
+        # keep the photo that comes first and remove the others.
+        group = {}
+
+        def find(f):
+            while group.setdefault(f, f) != f:
+                f = group[f]
+            return f
+
+        order = []
+        for row in read_suspects():
+            if row[1] != "copy of":
+                continue
+            for f in (row[0], row[2]):
+                if f not in group:
+                    order.append(f)
+            group[find(row[2])] = find(row[0])
+        keeper, files = {}, []
+        for f in order:
+            root = find(f)
+            if root not in keeper:
+                keeper[root] = f
+            else:
+                files.append(f)
+                print(f"  keep {keeper[root]}, remove {f}")
+        return files
+    move_out(decided("copies.txt", choose), args.reason)
 
 
 def add_new(args):
@@ -395,10 +494,19 @@ def main():
     removing.add_argument("files", nargs="+", help="category/file, e.g. kimbap/web_kimbap_0012.jpg, or a pattern such as \"eggs/f101_omelette_*\"")
     removing.add_argument("--reason", required=True,
                           help="why it is removed")
+    by_number = commands.add_parser("remove-suspects",
+                                    help="remove photos by their number on a suspects sheet")
+    by_number.add_argument("category")
+    by_number.add_argument("ranks", nargs="+", type=int)
+    by_number.add_argument("--reason", required=True)
+    copies = commands.add_parser("remove-copies",
+                                 help="keep one photo of each pair on the copies sheet")
+    copies.add_argument("--reason", required=True)
     commands.add_parser("add-new", help="copy new photos from data/raw into data/clean")
     commands.add_parser("count", help="how many you removed, by class and by reason")
     args = parser.parse_args()
-    {"look": look, "suspects": suspects, "remove": remove, "add-new": add_new,
+    {"look": look, "suspects": suspects, "remove": remove, "remove-suspects": remove_suspects,
+     "remove-copies": remove_copies, "add-new": add_new,
      "count": count}[args.command](args)
 
 

@@ -13,12 +13,9 @@
     },
     "soup": {
       "food101": [
-        "miso_soup",
-        "hot_and_sour_soup",
-        "french_onion_soup",
-        "clam_chowder"
+        "miso_soup"
       ],
-      "food101_n": 150,
+      "food101_n": 38,
       "web": {
         "kimchi jjigae": 70,
         "doenjang jjigae": 70,
