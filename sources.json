@@ -1,5 +1,5 @@
 {
-  "about": "Where the training photos for each category come from. food101: dishes from Food-101 and how many photos to take from them in total. web: search phrases for src/collect.py and how many photos to ask for with each. Downloads usually bring back fewer than asked. Folder names cannot hold a slash, so the category sandwich/burgers is the folder sandwich_burgers.",
+  "about": "Where the training photos for each category come from. food101: dishes from Food-101 and how many photos to take from them in total. web: search phrases for src/collect.py and how many photos to ask for with each. Downloads usually bring back fewer than asked. Folder names cannot hold a slash, so the categories sandwich/burgers and noodles/ramen are the folders sandwich_burgers and noodles_ramen.",
   "categories": {
     "pasta": {
       "food101": [
@@ -25,7 +25,7 @@
         "sundubu jjigae": 70
       }
     },
-    "ramen": {
+    "noodles_ramen": {
       "food101": [
         "ramen"
       ],

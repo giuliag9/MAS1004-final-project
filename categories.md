@@ -7,7 +7,7 @@ are based on what I usually eat for lunch.
 |---|---|
 | pasta | Dishes with pasta, with tomato sauce or other sauces. |
 | soup | Soups and stews, such as kimchi jjigae. |
-| ramen | Ramen and other types of noodles, such as udon. |
+| noodles/ramen | Ramen and other types of noodles, such as udon. |
 | sandwich/burgers | Sandwiches, panini and burgers. |
 | eggs | Boiled eggs and other egg dishes. |
 | rice with protein | Rice with some type of meat (such as spam), or with tuna or other protein. |
