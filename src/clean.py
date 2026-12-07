@@ -17,7 +17,9 @@ Cleaning happens in data/clean, a copy of data/raw. data/raw is never changed.
         A suspect is not automatically wrong. Look at it and decide.
 
     python src/clean.py remove kimbap/web_kimbap_0012.jpg --reason "drawing"
-        Moves those files out of data/clean into data/removed/, and writes each
+    python src/clean.py remove "eggs/f101_omelette_*" --reason "not my kind of eggs"
+        Moves those files (a * stands for any text, so the second line moves
+        every omelette photo) out of data/clean into data/removed/, and writes each
         one into data/removed/log.csv with the reason. Nothing is deleted, so a
         file can always be put back by moving it.
 
@@ -289,19 +291,35 @@ def suspects(args):
 # ---------------------------------------------------------------------------
 
 
+def expand(names):
+    """File names as given, with patterns such as eggs/f101_omelette_* expanded."""
+    files = []
+    for name in names:
+        if any(c in name for c in "*?["):
+            matches = sorted(str(p.relative_to(CLEAN)) for p in CLEAN.glob(name)
+                             if p.is_file())
+            if not matches:
+                print(f"  nothing in data/clean matches {name}")
+            files.extend(matches)
+        else:
+            files.append(name)
+    return list(dict.fromkeys(files))  # each file once, in order
+
+
 def remove(args):
     log = REMOVED / "log.csv"
     new_log = not log.exists()
     REMOVED.mkdir(parents=True, exist_ok=True)
     moved = 0
+    folders = set()
     with open(log, "a", newline="") as handle:
         writer = csv.writer(handle)
         if new_log:
             writer.writerow(["file", "class", "reason", "when"])
-        for name in args.files:
+        for name in expand(args.files):
             source = CLEAN / name
             if not source.exists():
-                print(f"  not found: data/clean/{name}. Write it as class/file, "
+                print(f"  not found: data/clean/{name}. Write it as category/file, "
                       "for example kimbap/web_kimbap_0012.jpg")
                 continue
             target = REMOVED / name
@@ -310,8 +328,13 @@ def remove(args):
             writer.writerow([name, source.parent.name, args.reason,
                              datetime.now().isoformat(timespec="seconds")])
             moved += 1
+            folders.add(source.parent)
             print(f"  moved {name}")
     print(f"moved {moved} file(s) into data/removed/, reason: {args.reason}")
+    for folder in folders:
+        if not any(folder.iterdir()):
+            folder.rmdir()
+            print(f"data/clean/{folder.name} is now empty, so it is no longer a category")
 
 
 def count(args):
@@ -349,7 +372,7 @@ def main():
     commands.add_parser("look", help="draw every image onto sheets")
     commands.add_parser("suspects", help="find images that look unlike their class, and near copies")
     removing = commands.add_parser("remove", help="move images out of data/clean")
-    removing.add_argument("files", nargs="+", help="category/file, e.g. kimbap/web_kimbap_0012.jpg")
+    removing.add_argument("files", nargs="+", help="category/file, e.g. kimbap/web_kimbap_0012.jpg, or a pattern such as \"eggs/f101_omelette_*\"")
     removing.add_argument("--reason", required=True,
                           help="why it is removed")
     commands.add_parser("count", help="how many you removed, by class and by reason")

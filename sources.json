@@ -1,55 +1,98 @@
 {
-  "about": "Where the training photos for each category come from. food101: dishes from Food-101 and how many photos to take from them in total. web: search phrases for src/collect.py and how many photos to ask for with each. Downloads usually bring back fewer than asked.",
+  "about": "Where the training photos for each category come from. food101: dishes from Food-101 and how many photos to take from them in total. web: search phrases for src/collect.py and how many photos to ask for with each. Downloads usually bring back fewer than asked. Folder names cannot hold a slash, so the category sandwich/burgers is the folder sandwich_burgers.",
   "categories": {
     "pasta": {
-      "food101": ["spaghetti_bolognese", "spaghetti_carbonara", "lasagna", "ravioli", "gnocchi", "macaroni_and_cheese"],
-      "food101_n": 300,
+      "food101": [
+        "spaghetti_bolognese",
+        "spaghetti_carbonara",
+        "lasagna",
+        "gnocchi"
+      ],
+      "food101_n": 200,
       "web": {}
     },
     "soup": {
-      "food101": ["miso_soup", "hot_and_sour_soup", "french_onion_soup", "clam_chowder"],
+      "food101": [
+        "miso_soup",
+        "hot_and_sour_soup",
+        "french_onion_soup",
+        "clam_chowder"
+      ],
       "food101_n": 150,
-      "web": {"kimchi jjigae": 70, "doenjang jjigae": 70, "sundubu jjigae": 70}
+      "web": {
+        "kimchi jjigae": 70,
+        "doenjang jjigae": 70,
+        "sundubu jjigae": 70
+      }
     },
     "ramen": {
-      "food101": ["ramen", "pho", "pad_thai"],
-      "food101_n": 150,
-      "web": {"cup noodles": 70, "udon": 70, "korean ramyeon": 70}
+      "food101": [
+        "ramen"
+      ],
+      "food101_n": 50,
+      "web": {
+        "cup noodles": 70,
+        "udon": 70,
+        "korean ramyeon": 70
+      }
     },
-    "sandwich": {
-      "food101": ["club_sandwich", "grilled_cheese_sandwich", "pulled_pork_sandwich", "lobster_roll_sandwich", "hamburger"],
+    "sandwich_burgers": {
+      "food101": [
+        "club_sandwich",
+        "grilled_cheese_sandwich",
+        "pulled_pork_sandwich",
+        "lobster_roll_sandwich",
+        "hamburger"
+      ],
       "food101_n": 300,
       "web": {}
     },
     "eggs": {
-      "food101": ["omelette", "deviled_eggs", "eggs_benedict", "huevos_rancheros"],
-      "food101_n": 300,
+      "food101": [
+        "deviled_eggs",
+        "eggs_benedict"
+      ],
+      "food101_n": 150,
       "web": {}
     },
     "rice_with_protein": {
       "food101": [],
       "food101_n": 0,
-      "web": {"spam rice bowl": 100, "tuna mayo rice bowl": 100, "jeyuk deopbap": 100, "chicken rice bowl": 100}
+      "web": {
+        "spam rice bowl": 100,
+        "tuna mayo rice bowl": 100,
+        "jeyuk deopbap": 100,
+        "chicken rice bowl": 100
+      }
     },
     "meat": {
-      "food101": ["steak", "pork_chop", "baby_back_ribs", "chicken_wings"],
+      "food101": [
+        "steak",
+        "pork_chop",
+        "baby_back_ribs",
+        "chicken_wings"
+      ],
       "food101_n": 150,
-      "web": {"tonkatsu": 100, "korean fried chicken": 100}
+      "web": {
+        "tonkatsu": 100,
+        "korean fried chicken": 100
+      }
     },
     "kimbap": {
       "food101": [],
       "food101_n": 0,
-      "web": {"kimbap": 200, "tuna kimbap": 200}
-    },
-    "salad": {
-      "food101": ["caesar_salad", "greek_salad", "caprese_salad", "beet_salad", "seaweed_salad"],
-      "food101_n": 300,
-      "web": {}
+      "web": {
+        "kimbap": 200,
+        "tuna kimbap": 200
+      }
     },
     "porridge": {
       "food101": [],
       "food101_n": 0,
-      "web": {"korean juk porridge": 200, "rice porridge": 200}
+      "web": {
+        "korean juk porridge": 200,
+        "rice porridge": 200
+      }
     }
   }
 }
