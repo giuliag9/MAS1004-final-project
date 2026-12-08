@@ -78,11 +78,11 @@ For the main weekend suggestion, looking at the week, which suggestions and
 actual dinners were followed most and least:
 
 - Don't suggest the least followed one, nor the most followed one.
-- Suggest the type of food I ate least, unless it is noodles/ramen or
-  sandwich/burgers.
+- Suggest the group I ate least this week, counting both lunches and dinners,
+  unless it is noodles/ramen or sandwich/burgers. Then a dish from that group.
 
 ## Open questions
 
-1. Weekend suggestion: "type of food" means group? Lunches and dinners both
-   count? What if several groups are eaten equally little, or every group is
-   excluded? What else does the Friday report show?
+1. Weekend suggestion: what if several groups were eaten equally little, or
+   every group is excluded?
+2. What else does the Friday report show?
