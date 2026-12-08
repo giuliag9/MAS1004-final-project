@@ -127,18 +127,55 @@ function loadImage(source) {
 }
 
 // A photo's pixels as Python reads them. Many photos, iPhone photos among
-// them, carry a colour profile. Browsers normally apply it and shift the
-// colours, but Pillow in Python ignores it, so training saw the colours
-// without it. colorSpaceConversion "none" ignores it here too. Photos are
-// still turned the right way up.
+// them, carry a colour profile. Browsers apply it and shift the colours, but
+// Pillow in Python ignores it, so training saw the colours without it. So the
+// profile is cut out of the file before the browser reads it, which works in
+// every browser. The rotation tag stays, so photos are still turned the right
+// way up.
+function withoutColourProfile(bytes) {
+  const b = new Uint8Array(bytes);
+  // JPEG: drop the APP2 segments that hold an ICC profile.
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    const kept = [b.subarray(0, 2)];
+    let i = 2;
+    while (i + 4 <= b.length && b[i] === 0xff) {
+      const marker = b[i + 1];
+      if (marker === 0xda) break;  // the image data starts: keep everything
+      const length = (b[i + 2] << 8) | b[i + 3];
+      const end = i + 2 + length;
+      const isProfile = marker === 0xe2 &&
+        String.fromCharCode(...b.subarray(i + 4, i + 15)) === "ICC_PROFILE";
+      if (!isProfile) kept.push(b.subarray(i, end));
+      i = end;
+    }
+    kept.push(b.subarray(i));
+    return new Blob(kept, { type: "image/jpeg" });
+  }
+  // PNG: drop the chunks that describe colours (iCCP, sRGB, gAMA, cHRM).
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    const kept = [b.subarray(0, 8)];
+    let i = 8;
+    while (i + 8 <= b.length) {
+      const length = ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+      const type = String.fromCharCode(...b.subarray(i + 4, i + 8));
+      const end = i + 12 + length;
+      if (!["iCCP", "sRGB", "gAMA", "cHRM"].includes(type)) kept.push(b.subarray(i, end));
+      i = end;
+    }
+    return new Blob(kept, { type: "image/png" });
+  }
+  return new Blob([b]);
+}
+
 async function decode(blob) {
+  const plain = withoutColourProfile(await blob.arrayBuffer());
   try {
-    return await createImageBitmap(blob, {
+    return await createImageBitmap(plain, {
       colorSpaceConversion: "none",
       imageOrientation: "from-image",
     });
   } catch (error) {
-    return loadImage(URL.createObjectURL(blob));  // an older browser
+    return loadImage(URL.createObjectURL(plain));  // an older browser
   }
 }
 
