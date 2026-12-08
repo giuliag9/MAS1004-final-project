@@ -42,7 +42,7 @@ the suggestions come from the other allowed groups.
 | porridge | pasta, rice with protein | meat, eggs, salad, soup |
 | rice with protein | meat, eggs, kimbap | pasta, soup, sandwich/burgers |
 | soup | porridge, eggs, noodles/ramen | pasta, rice with protein, meat |
-| other | | based on the most followed suggestion, or different from the 2 previous lunches and dinners |
+| other | | a group different from my last 2 lunches and last 2 dinners, and in it the dish I followed most. With no history yet: at random |
 
 Kimbap is suggested for dinner at most once a week: it is more of a lunch
 food.
@@ -51,7 +51,8 @@ food.
 
 - At the beginning, with no history, choose at random among the allowed
   dishes.
-- Later, take into account the suggestions I actually followed.
+- Later, dishes I followed before are chosen more often than the others, but
+  the others can still be chosen.
 - In general, vary: don't suggest the same things every day.
 
 ## Repeating suggestions
@@ -60,7 +61,7 @@ These are about the same dish: after rice with tuna, rice with tofu can still
 be suggested.
 
 - A suggestion I did not follow is not suggested again for at least 3 days.
-- A suggestion I keep not following is not suggested for a week. Not longer,
+- A suggestion I did not follow 3 times in a row is not suggested for a week. Not longer,
   because I don't know why it was not eaten.
 - A suggestion I followed can be suggested again after 3 days.
 - A dinner I had instead of the suggestion (picked at the check-in) is not
@@ -82,9 +83,6 @@ actual dinners were followed most and least:
 
 ## Open questions
 
-1. "A suggestion I keep not following": after how many times not followed
-   does the week without it start?
-2. "Take into account the suggestions I followed": how? (Being discussed.)
-3. "Other" lunch: which comes first? (Being discussed.)
-4. Weekend suggestion: "type of food" means group? What if every group is
+1. Weekend suggestion: "type of food" means group? Lunches and dinners both
+   count? What if several groups are eaten equally little, or every group is
    excluded? What else does the Friday report show?
