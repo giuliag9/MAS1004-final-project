@@ -24,20 +24,40 @@ categories, plus salad and pizza.
 
 ## Dinner after each lunch
 
+A rule about a group covers every dish in it: "no burgers" also means no
+sandwiches.
+
 | Lunch | Don't suggest | Suggest more like |
 |---|---|---|
 | pasta | rice with protein, sandwich/burgers | meat (also chicken), eggs, soups like jjigae |
-| eggs | meat, sandwich/burgers (burgers) | pasta, rice with protein, soup, sandwich/burgers (sandwiches) |
+| eggs | meat, sandwich/burgers | pasta, rice with protein, soup |
 | kimbap | rice with protein, eggs | pasta, meat, soup |
-| noodles/ramen | sandwich/burgers, eggs, porridge, pasta | rice with protein, meat such as chicken, pasta such as pomodoro pasta or vegetable pasta |
+| noodles/ramen | sandwich/burgers, eggs, porridge | rice with protein, meat such as chicken, pasta such as pomodoro pasta or vegetable pasta |
 | sandwich/burgers | noodles/ramen, eggs | porridge, rice with meat, pasta, salad with chicken |
+| meat | rice with protein, eggs, sandwich/burgers | pasta, soup, porridge |
+| porridge | pasta, rice with protein | meat, eggs, salad, soup |
+| rice with protein | meat, eggs, kimbap | pasta, soup, sandwich/burgers |
+| soup | porridge, eggs, noodles/ramen | pasta, rice with protein, meat |
 | other | | based on the most followed suggestion, or different from the 2 previous lunches and dinners |
+
+Overall, don't suggest kimbap often: it is more of a lunch food.
+
+## Choosing one dish
+
+- At the beginning, with no history, choose at random among the allowed
+  dishes.
+- Later, take into account the suggestions I actually followed.
+- In general, vary: don't suggest the same things every day.
 
 ## Repeating suggestions
 
+These are about the same dish: after rice with tuna, rice with tofu can still
+be suggested.
+
 - A suggestion I did not follow is not suggested again for at least 3 days.
-- A suggestion I followed can be suggested again, not the next day but after
-  3 to 4 days.
+- A suggestion I keep not following, for a few days, is not suggested any
+  more.
+- A suggestion I followed can be suggested again after 3 days.
 
 ## Weekend suggestions (Friday report)
 
@@ -50,15 +70,15 @@ and least:
 
 ## Open questions
 
-1. No rule yet for these lunches: meat, porridge, rice with protein, soup.
-2. "Suggest more like": are these the only choices, or the preferred ones
+1. "Suggest more like": are these the only choices, or the preferred ones
    while anything not under "don't suggest" is still allowed?
-3. Eggs and noodles/ramen: the "don't" and "more like" columns name the same
-   group (sandwiches yes but burgers no; pasta no but pomodoro or vegetable
-   pasta yes). Is the rule about specific dishes there?
-4. When several dishes are allowed, how is one chosen?
-5. Repeating: the dish, or its whole group? And 3 or 4 days after a followed
-   one?
+2. After noodles/ramen: pomodoro and vegetable pasta are fine. Pesto and tofu
+   pasta too?
+3. Kimbap "not often": how often at most?
+4. "Not followed for a few days, then not any more": after how many times not
+   followed? And never again, or for a while?
+5. "Take into account the suggestions I followed": how? For example, dishes I
+   followed are chosen more often.
 6. "Other" lunch: which comes first, the most followed suggestion or
    different from the last 2 lunches and dinners? And on the first days, with
    no history?
