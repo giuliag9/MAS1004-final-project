@@ -27,12 +27,16 @@ categories, plus salad and pizza.
 A rule about a group covers every dish in it: "no burgers" also means no
 sandwiches.
 
+"Suggest more like" are the preferred groups. Every group that is not under
+"don't suggest" is still allowed: if I keep not following the preferred ones,
+the suggestions come from the other allowed groups.
+
 | Lunch | Don't suggest | Suggest more like |
 |---|---|---|
 | pasta | rice with protein, sandwich/burgers | meat (also chicken), eggs, soups like jjigae |
 | eggs | meat, sandwich/burgers | pasta, rice with protein, soup |
 | kimbap | rice with protein, eggs | pasta, meat, soup |
-| noodles/ramen | sandwich/burgers, eggs, porridge | rice with protein, meat such as chicken, pasta such as pomodoro pasta or vegetable pasta |
+| noodles/ramen | sandwich/burgers, eggs, porridge | rice with protein, meat such as chicken, pasta (any kind) |
 | sandwich/burgers | noodles/ramen, eggs | porridge, rice with meat, pasta, salad with chicken |
 | meat | rice with protein, eggs, sandwich/burgers | pasta, soup, porridge |
 | porridge | pasta, rice with protein | meat, eggs, salad, soup |
@@ -40,7 +44,8 @@ sandwiches.
 | soup | porridge, eggs, noodles/ramen | pasta, rice with protein, meat |
 | other | | based on the most followed suggestion, or different from the 2 previous lunches and dinners |
 
-Overall, don't suggest kimbap often: it is more of a lunch food.
+Kimbap is suggested for dinner at most once a week: it is more of a lunch
+food.
 
 ## Choosing one dish
 
@@ -55,14 +60,21 @@ These are about the same dish: after rice with tuna, rice with tofu can still
 be suggested.
 
 - A suggestion I did not follow is not suggested again for at least 3 days.
-- A suggestion I keep not following, for a few days, is not suggested any
-  more.
+- A suggestion I keep not following is not suggested for a week. Not longer,
+  because I don't know why it was not eaten.
 - A suggestion I followed can be suggested again after 3 days.
+- A dinner I had instead of the suggestion (picked at the check-in) is not
+  suggested that day nor the 2 days after.
 
 ## Weekend suggestions (Friday report)
 
-Looking at the week, which suggestions and actual dinners were followed most
-and least:
+The Friday report gives one main suggestion for the weekend: during the week
+I may be too busy to follow the suggestions, and at the weekend I have more
+time. If I keep using the app at the weekend, I get the daily suggestions from
+my lunch photos as usual.
+
+For the main weekend suggestion, looking at the week, which suggestions and
+actual dinners were followed most and least:
 
 - Don't suggest the least followed one, nor the most followed one.
 - Suggest the type of food I ate least, unless it is noodles/ramen or
@@ -70,19 +82,9 @@ and least:
 
 ## Open questions
 
-1. "Suggest more like": are these the only choices, or the preferred ones
-   while anything not under "don't suggest" is still allowed?
-2. After noodles/ramen: pomodoro and vegetable pasta are fine. Pesto and tofu
-   pasta too?
-3. Kimbap "not often": how often at most?
-4. "Not followed for a few days, then not any more": after how many times not
-   followed? And never again, or for a while?
-5. "Take into account the suggestions I followed": how? For example, dishes I
-   followed are chosen more often.
-6. "Other" lunch: which comes first, the most followed suggestion or
-   different from the last 2 lunches and dinners? And on the first days, with
-   no history?
-7. A dinner I had instead of the suggestion (picked at the check-in): does it
-   count in the repeating rules?
-8. Weekend: how many suggestions, "type of food" means group?, what if every
-   group is excluded, and what else the report shows.
+1. "A suggestion I keep not following": after how many times not followed
+   does the week without it start?
+2. "Take into account the suggestions I followed": how? (Being discussed.)
+3. "Other" lunch: which comes first? (Being discussed.)
+4. Weekend suggestion: "type of food" means group? What if every group is
+   excluded? What else does the Friday report show?
