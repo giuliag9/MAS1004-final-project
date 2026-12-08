@@ -80,9 +80,21 @@ actual dinners were followed most and least:
 - Don't suggest the least followed one, nor the most followed one.
 - Suggest the group I ate least this week, counting both lunches and dinners,
   unless it is noodles/ramen or sandwich/burgers. Then a dish from that group.
+- If several groups were eaten equally little, suggest them both.
+- If every group is excluded, choose at random, but not what I ate or was
+  suggested the day before (on Friday: not Thursday's).
+
+## The Friday report
+
+1. A table of the week: for each day, lunch, the suggested dinner, whether I
+   followed it, and what I actually ate.
+2. A ranking of what I ate most, with how many times I followed the
+   suggestion.
+3. "For this weekend I suggest you eat ...".
 
 ## Open questions
 
-1. Weekend suggestion: what if several groups were eaten equally little, or
-   every group is excluded?
-2. What else does the Friday report show?
+1. Ties: often many groups were eaten equally little (for example 4 groups
+   never eaten). Suggest all of them, or at most 2?
+2. The ranking of what I ate most: by group (pasta, soup, ...) or by dish
+   (pesto pasta, kimchi jjigae, ...)?
