@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dinner from lunch</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #e0e0e0;
+    --panel: #f7f7f7; --accent: #2f6fdb; --ok: #1d8a4e; --bad: #c23636;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #ececec; --muted: #9aa0a6; --line: #2e3238;
+      --panel: #1e2126; --accent: #5b96f5; --ok: #46c07f; --bad: #ef6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px 16px 48px;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                 "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 16px; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; background: var(--panel); margin-bottom: 16px;
+  }
+  [hidden] { display: none !important; }
+  button {
+    font: inherit; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    cursor: pointer;
+  }
+  button.main {
+    width: 100%; font-size: 1.1rem; padding: 16px;
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  button:disabled { opacity: .5; cursor: default; }
+  .pair { display: flex; gap: 10px; }
+  .pair button { flex: 1; font-size: 1.05rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choices button { flex: 1 1 40%; }
+  .choices button.second {
+    flex-basis: 100%; font-size: 1.15rem; padding: 16px;
+    border-color: var(--accent); color: var(--accent);
+  }
+  #photo { width: 100%; max-height: 260px; object-fit: cover;
+           border-radius: 10px; margin-bottom: 12px; }
+  .guess { font-size: 1.3rem; font-weight: 600; margin: 0 0 12px; }
+  .hint { color: var(--muted); font-size: .88rem; }
+  input[type=text] {
+    font: inherit; width: 100%; padding: 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+    margin-bottom: 10px;
+  }
+  .status { font-size: .8rem; color: var(--muted); margin-top: 28px; }
+  .status.ok { color: var(--ok); }
+  .status.bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dinner from lunch</h1>
+
+  <!-- 1. Photo of lunch -->
+  <section class="card" id="stepPhoto">
+    <button class="main" id="pick" disabled>Loading…</button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="hint">Take a photo of your lunch, or choose one you took. It stays
+      on your phone.</p>
+  </section>
+
+  <!-- 2. Is the guess right? -->
+  <section class="card" id="stepGuess" hidden>
+    <img id="photo" alt="your lunch">
+    <p class="guess" id="guess"></p>
+    <div class="pair">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+  </section>
+
+  <!-- 3. If not, what was it? -->
+  <section class="card" id="stepCorrect" hidden>
+    <h2>What was it?</h2>
+    <div class="choices" id="choices"></div>
+  </section>
+
+  <!-- 4. "other": optional text -->
+  <section class="card" id="stepOther" hidden>
+    <h2>Do you want to write what you ate?</h2>
+    <input type="text" id="otherText" placeholder="for example: salad">
+    <div class="pair">
+      <button id="otherSave">Save</button>
+      <button id="otherSkip">Skip</button>
+    </div>
+  </section>
+
+  <!-- 5. The dinner suggestion -->
+  <section class="card" id="stepDinner" hidden>
+    <p class="hint" id="lunchWas"></p>
+    <h2>For dinner</h2>
+    <p class="guess" id="dinner"></p>
+    <button id="again">Start again</button>
+  </section>
+
+  <p class="status" id="selftest">Model check: running…</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

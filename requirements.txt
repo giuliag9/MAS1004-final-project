@@ -7,6 +7,9 @@ torch>=2.6
 torchvision>=0.21
 requests>=2.31
 pillow-heif>=0.16   # reads iPhone (HEIC) photos
+onnx>=1.17          # writing the model for the web app
+onnxscript>=0.2     # writing the model for the web app
+onnxruntime>=1.20   # checking the model that was written
 # Other versions of these two crash or fail to search (found in Assignment 1).
 # src/collect.py refuses to run with anything else.
 ddgs==9.16.0

@@ -46,8 +46,9 @@ days.
 
 **9. First version of the web app.**
 Photo, then meal type, then one dinner suggestion. Published on GitHub Pages.
-After the photo, the app asks whether the category is right. If not, I choose
-the right one from the categories, and the app uses that one. One of the
+After the photo, the app asks whether the category is right. If not, the
+categories appear and I choose the right one; the model's second guess is
+shown first and bigger. The app uses the category I chose. One of the
 choices is "other": then the app asks whether I want to write what I ate,
 and writing it is optional. In the Friday report, an "other" lunch shows what
 I wrote, or just "other". One of the rules says what to suggest after an
