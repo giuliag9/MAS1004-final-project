@@ -181,6 +181,25 @@ def export(model, class_names, sample_paths, prepare=prepare_image, out_dir="doc
           f"ONNX agrees with PyTorch (largest gap {gap:.4f}, same categories)")
 
 
+def find(paths):
+    """The test photos, where they are now.
+
+    A run on Colab may have read the photos from a temporary copy, such as
+    /content/clean, that is gone in a later session. The same photo is then
+    looked for in data/clean, by its category folder and file name.
+    """
+    found = []
+    for path in map(Path, paths):
+        if not path.exists():
+            path = ROOT / "data" / "clean" / path.parent.name / path.name
+        if path.exists():
+            found.append(path)
+    if not found:
+        raise SystemExit("None of the test photos of this run can be found, "
+                         "neither where they were nor in data/clean.")
+    return found
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True,
@@ -197,7 +216,7 @@ def main():
         )
 
     settings = json.loads(settings_path.read_text())
-    export(load(model_path), settings["class_names"], settings["test_paths"],
+    export(load(model_path), settings["class_names"], find(settings["test_paths"]),
            out_dir=ROOT / "docs")
     print(f"\nExported the model from the run tagged {args.tag!r} "
           f"(test accuracy {settings['test_accuracy']:.1%}).")
