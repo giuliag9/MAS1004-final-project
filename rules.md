@@ -80,7 +80,8 @@ actual dinners were followed most and least:
 - Don't suggest the least followed one, nor the most followed one.
 - Suggest the group I ate least this week, counting both lunches and dinners,
   unless it is noodles/ramen or sandwich/burgers. Then a dish from that group.
-- If several groups were eaten equally little, suggest them both.
+- If several groups were eaten equally little, suggest at most 2 of them,
+  chosen at random among those.
 - If every group is excluded, choose at random, but not what I ate or was
   suggested the day before (on Friday: not Thursday's).
 
@@ -88,13 +89,53 @@ actual dinners were followed most and least:
 
 1. A table of the week: for each day, lunch, the suggested dinner, whether I
    followed it, and what I actually ate.
-2. A ranking of what I ate most, with how many times I followed the
-   suggestion.
+2. The top 3 groups I ate most, with the dishes in parentheses, and how many
+   times I followed the suggestion.
 3. "For this weekend I suggest you eat ...".
+
+## Three example days
+
+Worked out by hand from the rules above (plan step 8). The dishes picked "at
+random" could be any of the ones listed.
+
+**Monday.** No history yet.
+- Lunch photo: noodles/ramen, confirmed.
+- Don't suggest: sandwich/burgers, eggs, porridge.
+- Preferred: rice with protein, meat, pasta (any kind).
+- No history, so at random among the preferred dishes: rice with tuna, rice
+  with chicken, rice with spam, rice with tofu, tonkatsu, chicken, meatballs,
+  pomodoro pasta, vegetable pasta, pesto pasta, tofu pasta.
+- Suggestion: **rice with tuna**.
+
+**Tuesday.**
+- Check-in: "Did you have rice with tuna?" Yes.
+  Rice with tuna is followed once, and is not suggested again for 3 days.
+- Lunch photo: the model says rice with protein, I tap No and choose pasta.
+- Don't suggest: rice with protein, sandwich/burgers.
+- Preferred: meat, eggs, soup.
+- Nothing in these groups was followed yet, so at random among: tonkatsu,
+  chicken, meatballs, boiled eggs, omelette, kimchi jjigae, sundubu jjigae.
+- Suggestion: **kimchi jjigae**.
+
+**Wednesday.**
+- Check-in: "Did you have kimchi jjigae?" No, I had ramen.
+  Kimchi jjigae: not followed once, not suggested for 3 days.
+  Ramen: not suggested that day nor the 2 days after.
+- Lunch photo: kimbap, confirmed.
+- Don't suggest: rice with protein, eggs.
+- Preferred: pasta, meat, soup, but not kimchi jjigae.
+- At random among: pomodoro pasta, vegetable pasta, pesto pasta, tofu pasta,
+  tonkatsu, chicken, meatballs, sundubu jjigae.
+- Suggestion: **tonkatsu**.
 
 ## Open questions
 
-1. Ties: often many groups were eaten equally little (for example 4 groups
-   never eaten). Suggest all of them, or at most 2?
-2. The ranking of what I ate most: by group (pasta, soup, ...) or by dish
-   (pesto pasta, kimchi jjigae, ...)?
+1. "Chosen more often" for dishes I followed: how much more? For example
+   twice as likely as a dish I never followed.
+2. Counting days: rice with tuna followed on Monday, "again after 3 days".
+   Is it allowed again on Thursday, or from Friday (blocked Tuesday,
+   Wednesday and Thursday)? The same question for "not for 3 days" and "the 2
+   days after".
+3. The ranking: lunches are known only by group (the model's categories), so
+   the dishes in parentheses come from dinners, plus what I wrote for "other"
+   lunches. Is that fine?
