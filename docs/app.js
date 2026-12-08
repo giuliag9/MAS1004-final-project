@@ -126,6 +126,22 @@ function loadImage(source) {
   });
 }
 
+// A photo's pixels as Python reads them. Many photos, iPhone photos among
+// them, carry a colour profile. Browsers normally apply it and shift the
+// colours, but Pillow in Python ignores it, so training saw the colours
+// without it. colorSpaceConversion "none" ignores it here too. Photos are
+// still turned the right way up.
+async function decode(blob) {
+  try {
+    return await createImageBitmap(blob, {
+      colorSpaceConversion: "none",
+      imageOrientation: "from-image",
+    });
+  } catch (error) {
+    return loadImage(URL.createObjectURL(blob));  // an older browser
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The self test: does the browser agree with Python?
 // ---------------------------------------------------------------------------
@@ -133,8 +149,8 @@ function loadImage(source) {
 async function runSelfTest(cases) {
   let worst = 0;
   for (const test of cases) {
-    const image = await loadImage("data:image/png;base64," + test.png);
-    const got = await forward(toInput(image));
+    const blob = await (await fetch("data:image/png;base64," + test.png)).blob();
+    const got = await forward(toInput(await decode(blob)));
     for (let i = 0; i < got.length; i++) {
       worst = Math.max(worst, Math.abs(got[i] - test.logits[i]));
     }
@@ -174,8 +190,8 @@ $("file").onchange = async (event) => {
   const chosen = event.target.files[0];
   event.target.value = "";  // so the same photo can be chosen again
   if (!chosen) return;
-  const image = await loadImage(URL.createObjectURL(chosen));
-  $("photo").src = image.src;
+  $("photo").src = URL.createObjectURL(chosen);
+  const image = await decode(chosen);
 
   const probabilities = softmax(await forward(toInput(image)));
   today.ranked = model.labels
