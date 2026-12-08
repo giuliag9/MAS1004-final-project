@@ -55,7 +55,9 @@ I wrote, or just "other". One of the rules says what to suggest after an
 Check: it opens and works in my phone's browser.
 
 **10. History and check-in.**
-Stored in the browser on my phone.
+Stored in the browser on my phone. At the check-in, if I did not follow the
+suggestion, I choose what I had instead. One of the choices is "other", with
+no typing.
 Check: the history is right, and the suggestions use it.
 
 **11. Friday report.**
