@@ -46,6 +46,8 @@ days.
 
 **9. First version of the web app.**
 Photo, then meal type, then one dinner suggestion. Published on GitHub Pages.
+After the photo, the app asks whether the category is right. If not, I tap the
+right category for my lunch, and the app uses that one.
 Check: it opens and works in my phone's browser.
 
 **10. History and check-in.**
