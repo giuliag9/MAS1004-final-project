@@ -1,7 +1,5 @@
 # Rules for the dinner suggestions
 
-**Draft.** My first ideas, written up. The open questions at the end are not
-decided yet.
 
 ## Dinner options
 
@@ -51,14 +49,15 @@ food.
 
 - At the beginning, with no history, choose at random among the allowed
   dishes.
-- Later, dishes I followed before are chosen more often than the others, but
-  the others can still be chosen.
+- Later, a dish I followed before is twice as likely to be chosen as a dish I
+  never followed. The others can still be chosen.
 - In general, vary: don't suggest the same things every day.
 
 ## Repeating suggestions
 
 These are about the same dish: after rice with tuna, rice with tofu can still
-be suggested.
+be suggested. Days are counted from the day of the dinner: "after 3 days" from
+Monday means from Thursday.
 
 - A suggestion I did not follow is not suggested again for at least 3 days.
 - A suggestion I did not follow 3 times in a row is not suggested for a week. Not longer,
@@ -90,7 +89,8 @@ actual dinners were followed most and least:
 1. A table of the week: for each day, lunch, the suggested dinner, whether I
    followed it, and what I actually ate.
 2. The top 3 groups I ate most, with the dishes in parentheses, and how many
-   times I followed the suggestion.
+   times I followed the suggestion. Lunches are known only by group, so the
+   dishes come from dinners.
 3. "For this weekend I suggest you eat ...".
 
 ## Three example days
@@ -127,15 +127,3 @@ random" could be any of the ones listed.
 - At random among: pomodoro pasta, vegetable pasta, pesto pasta, tofu pasta,
   tonkatsu, chicken, meatballs, sundubu jjigae.
 - Suggestion: **tonkatsu**.
-
-## Open questions
-
-1. "Chosen more often" for dishes I followed: how much more? For example
-   twice as likely as a dish I never followed.
-2. Counting days: rice with tuna followed on Monday, "again after 3 days".
-   Is it allowed again on Thursday, or from Friday (blocked Tuesday,
-   Wednesday and Thursday)? The same question for "not for 3 days" and "the 2
-   days after".
-3. The ranking: lunches are known only by group (the model's categories), so
-   the dishes in parentheses come from dinners, plus what I wrote for "other"
-   lunches. Is that fine?
