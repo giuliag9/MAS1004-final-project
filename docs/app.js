@@ -235,7 +235,7 @@ const today = {
 
 function show(...steps) {
   for (const id of ["stepCheck", "stepAte", "stepPhoto", "stepGuess", "stepCorrect",
-                    "stepOther", "stepDinner"]) {
+                    "stepOther", "stepDinner", "stepChange"]) {
     $(id).hidden = !steps.includes(id);
   }
 }
@@ -382,7 +382,12 @@ function showDinner() {
   show("stepDinner");
 }
 
-$("again").onclick = () => show("stepPhoto");
+$("again").onclick = () => show("stepChange");
+$("changeYes").onclick = () => {
+  show("stepPhoto");
+  $("file").click();  // straight to the camera or photo library
+};
+$("changeNo").onclick = () => show("stepDinner");
 
 // --- The weekly report.
 

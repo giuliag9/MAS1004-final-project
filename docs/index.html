@@ -137,6 +137,16 @@
     <button id="again">Change lunch photo</button>
   </section>
 
+  <!-- 5b. Change today's lunch? -->
+  <section class="card" id="stepChange" hidden>
+    <p class="guess">The new lunch photo will replace the previous one.</p>
+    <p>Change today's lunch photo?</p>
+    <div class="pair">
+      <button id="changeYes">Yes</button>
+      <button id="changeNo">No</button>
+    </div>
+  </section>
+
   <!-- The weekly report: on Fridays, or with the test button -->
   <section class="card" id="report" hidden>
     <h2>This week</h2>
@@ -153,6 +163,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
 <script src="rules.js?v=1"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
