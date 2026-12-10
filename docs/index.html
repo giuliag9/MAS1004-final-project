@@ -59,6 +59,15 @@
     border: 1px solid var(--line); background: var(--bg); color: var(--fg);
     margin-bottom: 10px;
   }
+  h3 { font-size: 1rem; margin: 16px 0 4px; }
+  .group { font-size: .8rem; color: var(--muted); margin: 12px 0 6px; }
+  .group:first-child { margin-top: 0; }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .85rem; width: 100%; }
+  th, td { text-align: left; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line);
+           vertical-align: top; }
+  ol { margin: 0; padding-left: 20px; }
+  #reportTest { width: 100%; }
   .status { font-size: .8rem; color: var(--muted); margin-top: 28px; }
   .status.ok { color: var(--ok); }
   .status.bad { color: var(--bad); }
@@ -67,6 +76,22 @@
 <body>
 <main>
   <h1>Dinner from lunch</h1>
+
+  <!-- 0. Check-in about the last suggestion -->
+  <section class="card" id="stepCheck" hidden>
+    <p class="hint" id="checkWhen"></p>
+    <p class="guess" id="checkQuestion"></p>
+    <div class="pair">
+      <button id="checkYes">Yes</button>
+      <button id="checkNo">No</button>
+    </div>
+  </section>
+
+  <!-- 0b. If not, what did I have instead? -->
+  <section class="card" id="stepAte" hidden>
+    <h2>What did you have instead?</h2>
+    <div id="ateChoices"></div>
+  </section>
 
   <!-- 1. Photo of lunch -->
   <section class="card" id="stepPhoto">
@@ -107,12 +132,24 @@
     <p class="hint" id="lunchWas"></p>
     <h2>For dinner</h2>
     <p class="guess" id="dinner"></p>
-    <button id="again">Start again</button>
+    <button id="again">New lunch photo</button>
   </section>
+
+  <!-- The weekly report: on Fridays, or with the test button -->
+  <section class="card" id="report" hidden>
+    <h2>This week</h2>
+    <div class="table"><table id="reportTable"></table></div>
+    <h3>Eaten most</h3>
+    <ol id="reportTop"></ol>
+    <p id="reportFollowed"></p>
+    <p class="guess" id="reportWeekend"></p>
+  </section>
+  <button id="reportTest">Weekly report (test)</button>
 
   <p class="status" id="selftest">Model check: running…</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
-<script src="app.js?v=3"></script>
+<script src="rules.js?v=1"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

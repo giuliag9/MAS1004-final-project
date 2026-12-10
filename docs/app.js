@@ -205,21 +205,102 @@ async function runSelfTest(cases) {
 }
 
 // ---------------------------------------------------------------------------
+// History, kept on this phone only (localStorage). See rules.js for its shape.
+// ---------------------------------------------------------------------------
+
+const STORE = "dinnerFromLunch";
+
+function loadStore() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORE));
+    if (stored && stored.days) return { weekend: {}, ...stored };
+  } catch (error) { /* nothing stored yet, or unreadable */ }
+  return { days: {}, weekend: {} };
+}
+function saveStore() {
+  localStorage.setItem(STORE, JSON.stringify(store));
+}
+const store = loadStore();
+const todayDate = () => Rules.toDay(new Date());
+
+// ---------------------------------------------------------------------------
 // The steps of the app
 // ---------------------------------------------------------------------------
 
 const today = {
   guess: null,        // the model's answer: { label, p }
   ranked: [],         // every category with its probability, best first
-  lunch: null,        // the category I confirmed or chose, or "other"
   otherText: "",      // what I wrote for an "other" lunch, if anything
 };
 
 function show(...steps) {
-  for (const id of ["stepPhoto", "stepGuess", "stepCorrect", "stepOther", "stepDinner"]) {
+  for (const id of ["stepCheck", "stepAte", "stepPhoto", "stepGuess", "stepCorrect",
+                    "stepOther", "stepDinner"]) {
     $(id).hidden = !steps.includes(id);
   }
 }
+
+function button(text, onClick, className = "") {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.className = className;
+  b.onclick = onClick;
+  return b;
+}
+
+// --- Check-in: the most recent earlier day whose suggestion has no answer.
+
+function unansweredDay() {
+  const day = Object.keys(store.days).filter((d) => d < todayDate()).sort().pop();
+  if (!day) return null;
+  const entry = store.days[day];
+  return entry.suggestion && (entry.followed === null || entry.followed === undefined) ? day : null;
+}
+
+function whenWas(day) {
+  const gap = Rules.daysBetween(day, todayDate());
+  if (gap === 1) return "Yesterday";
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en", { weekday: "long", month: "short", day: "numeric" });
+}
+
+function showCheckIn(day) {
+  $("checkWhen").textContent = `${whenWas(day)} I suggested`;
+  $("checkQuestion").textContent = `${store.days[day].suggestion}. Did you have it?`;
+  $("checkYes").onclick = () => answer(day, true, null);
+  $("checkNo").onclick = () => {
+    // Every dinner option, by group, then "other" (no typing).
+    const parts = [];
+    for (const group of Rules.GROUPS) {
+      const label = document.createElement("p");
+      label.className = "group";
+      label.textContent = Rules.shownGroup(group);
+      const row = document.createElement("div");
+      row.className = "choices";
+      row.append(...Rules.DISHES[group].map((dish) => button(dish, () => answer(day, false, dish))));
+      parts.push(label, row);
+    }
+    const otherRow = document.createElement("div");
+    otherRow.className = "choices";
+    otherRow.style.marginTop = "16px";
+    otherRow.append(button("other", () => answer(day, false, "other")));
+    parts.push(otherRow);
+    $("ateChoices").replaceChildren(...parts);
+    show("stepAte");
+    window.scrollTo(0, 0);
+  };
+  show("stepCheck");
+}
+
+function answer(day, followed, ate) {
+  store.days[day].followed = followed;
+  store.days[day].ate = ate;
+  saveStore();
+  if (!$("report").hidden) showReport();
+  home();
+}
+
+// --- Lunch photo, guess, correction.
 
 $("pick").onclick = () => $("file").click();
 
@@ -235,7 +316,6 @@ $("file").onchange = async (event) => {
     .map((label, index) => ({ label, p: probabilities[index] }))
     .sort((a, b) => b.p - a.p);
   today.guess = today.ranked[0];
-  today.lunch = null;
   today.otherText = "";
 
   $("guess").textContent = `Is this ${shown(today.guess.label)}?`;
@@ -248,19 +328,11 @@ $("no").onclick = () => {
   // The model's second guess comes first and bigger, then the rest, then
   // "other".
   const [, second, ...rest] = today.ranked;
-  const buttons = [];
-  const button = (text, onClick, className = "") => {
-    const b = document.createElement("button");
-    b.textContent = text;
-    b.className = className;
-    b.onclick = onClick;
-    buttons.push(b);
-  };
-  button(shown(second.label), () => chooseLunch(second.label), "second");
+  const buttons = [button(shown(second.label), () => chooseLunch(second.label), "second")];
   for (const item of rest.sort((a, b) => shown(a.label).localeCompare(shown(b.label)))) {
-    button(shown(item.label), () => chooseLunch(item.label));
+    buttons.push(button(shown(item.label), () => chooseLunch(item.label)));
   }
-  button("other", () => show("stepOther"));
+  buttons.push(button("other", () => show("stepOther")));
   $("choices").replaceChildren(...buttons);
   show("stepCorrect");
 };
@@ -274,23 +346,99 @@ $("otherSkip").onclick = () => {
   chooseLunch("other");
 };
 
+// The lunch is known: suggest a dinner and remember both. A second photo on
+// the same day replaces the first.
 function chooseLunch(label) {
-  today.lunch = label;
   $("otherText").value = "";
-  const lunch = label === "other"
-    ? (today.otherText ? `other (${today.otherText})` : "other")
-    : shown(label);
-  $("lunchWas").textContent = `Lunch: ${lunch}`;
-  $("dinner").textContent = suggestDinner(label);
+  const day = todayDate();
+  const history = { ...store.days };
+  delete history[day];
+  const { dish } = Rules.suggestDinner(history, day, label);
+  store.days[day] = {
+    lunch: {
+      guess: today.guess.label,
+      guessP: Number(today.guess.p.toFixed(3)),
+      chosen: label,
+      otherText: label === "other" ? today.otherText : "",
+    },
+    suggestion: dish,
+    followed: null,
+    ate: null,
+  };
+  saveStore();
+  showDinner();
+  if (!$("report").hidden) showReport();
+}
+
+function showDinner() {
+  const { lunch, suggestion } = store.days[todayDate()];
+  const lunchText = lunch.chosen === "other"
+    ? (lunch.otherText ? `other (${lunch.otherText})` : "other")
+    : shown(lunch.chosen);
+  $("lunchWas").textContent = `Lunch: ${lunchText}`;
+  $("dinner").textContent = suggestion;
   show("stepDinner");
 }
 
-// The dinner rules go here, once they are written (rules.md).
-function suggestDinner(lunch) {
-  return "Coming soon: the suggestion will follow my rules.";
+$("again").onclick = () => show("stepPhoto");
+
+// --- The weekly report.
+
+function showReport() {
+  const day = todayDate();
+  const report = Rules.weeklyReport(store.days, day);
+  // The weekend suggestion is kept, so it does not change each time the page
+  // is opened. It is chosen again only when the week's history changes.
+  const basis = JSON.stringify(report.rows);
+  if (!store.weekend[day] || store.weekend[day].basis !== basis) {
+    store.weekend[day] = { basis, picks: report.weekend };
+    saveStore();
+  }
+  const weekend = store.weekend[day].picks;
+
+  const cell = (tag, text) => {
+    const c = document.createElement(tag);
+    c.textContent = text;
+    return c;
+  };
+  const head = document.createElement("tr");
+  head.append(...["Day", "Lunch", "Suggested", "Followed", "Ate"].map((t) => cell("th", t)));
+  const rows = report.rows.map((row) => {
+    const tr = document.createElement("tr");
+    const [y, m, d] = row.day.split("-").map(Number);
+    const name = new Date(y, m - 1, d).toLocaleDateString("en", { weekday: "short" });
+    tr.append(...[name, row.lunch, row.suggestion, row.followed, row.ate].map((t) => cell("td", t)));
+    return tr;
+  });
+  $("reportTable").replaceChildren(head, ...rows);
+  if (!rows.length) $("reportTable").replaceChildren(cell("caption", "Nothing yet this week."));
+
+  $("reportTop").replaceChildren(...report.ranking.map(({ group, times, dishes }) =>
+    cell("li", `${group}${dishes.length ? ` (${dishes.join(", ")})` : ""}: ${times} ` +
+               (times === 1 ? "time" : "times"))));
+  $("reportFollowed").textContent =
+    `You followed the suggestion ${report.followed} of ${report.answered} ` +
+    (report.answered === 1 ? "time." : "times.");
+  $("reportWeekend").textContent =
+    `For this weekend I suggest you eat ${weekend.map((w) => w.dish).join(" or ")}.`;
+  $("report").hidden = false;
 }
 
-$("again").onclick = () => show("stepPhoto");
+$("reportTest").onclick = () => {
+  showReport();
+  $("report").scrollIntoView({ behavior: "smooth" });
+};
+
+// What the page shows when it opens, and after a check-in.
+function home() {
+  const day = unansweredDay();
+  if (day) return showCheckIn(day);
+  if (store.days[todayDate()] && store.days[todayDate()].suggestion) showDinner();
+  else show("stepPhoto");
+  if (new Date().getDay() === 5) showReport();  // Friday
+}
+
+home();
 
 // ---------------------------------------------------------------------------
 // Start
