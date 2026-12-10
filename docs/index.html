@@ -106,6 +106,7 @@
   <section class="card" id="stepGuess" hidden>
     <img id="photo" alt="your lunch">
     <p class="guess" id="guess"></p>
+    <p class="hint" id="replaces" hidden>The new lunch photo will replace the previous one.</p>
     <div class="pair">
       <button id="yes">Yes</button>
       <button id="no">No</button>
@@ -133,7 +134,7 @@
     <p class="hint" id="lunchWas"></p>
     <h2>For dinner</h2>
     <p class="guess" id="dinner"></p>
-    <button id="again">New lunch photo</button>
+    <button id="again">Change lunch photo</button>
   </section>
 
   <!-- The weekly report: on Fridays, or with the test button -->
@@ -152,6 +153,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
 <script src="rules.js?v=1"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
