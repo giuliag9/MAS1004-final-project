@@ -424,9 +424,23 @@ function showReport() {
   $("report").hidden = false;
 }
 
+// The test button opens the report, and closes it when it is open.
 $("reportTest").onclick = () => {
+  if (!$("report").hidden) {
+    $("report").hidden = true;
+    return;
+  }
   showReport();
   $("report").scrollIntoView({ behavior: "smooth" });
+};
+
+$("clearHistory").onclick = () => {
+  if (!confirm("Clear all lunches, suggestions and answers saved on this phone?")) return;
+  localStorage.removeItem(STORE);
+  store.days = {};
+  store.weekend = {};
+  $("report").hidden = true;
+  home();
 };
 
 // What the page shows when it opens, and after a check-in.
