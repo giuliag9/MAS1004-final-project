@@ -319,8 +319,6 @@ $("file").onchange = async (event) => {
   today.otherText = "";
 
   $("guess").textContent = `Is this ${shown(today.guess.label)}?`;
-  // Today already has a lunch: say that this photo replaces it.
-  $("replaces").hidden = !store.days[todayDate()];
   show("stepGuess");
 };
 
