@@ -240,7 +240,20 @@ function show(...steps) {
   }
 }
 
-function button(text, onClick, className = "") {
+// Perla, the cat chef: each <span data-cat="face" data-size="width"> becomes her picture.
+for (const place of document.querySelectorAll("[data-cat]")) {
+  place.outerHTML = Perla.cat(place.dataset.cat, Number(place.dataset.size));
+}
+$("today").textContent = new Date().toLocaleDateString("en", { weekday: "long" });
+
+// A word in bold, for the speech bubbles.
+function bold(text) {
+  const b = document.createElement("b");
+  b.textContent = text;
+  return b;
+}
+
+function button(text, onClick, className = "pill") {
   const b = document.createElement("button");
   b.textContent = text;
   b.className = className;
@@ -265,8 +278,8 @@ function whenWas(day) {
 }
 
 function showCheckIn(day) {
-  $("checkWhen").textContent = `${whenWas(day)} I suggested`;
-  $("checkQuestion").textContent = `${store.days[day].suggestion}. Did you have it?`;
+  $("checkQuestion").replaceChildren(`${whenWas(day)} I suggested `,
+    bold(store.days[day].suggestion), ". Did you have it?");
   $("checkYes").onclick = () => answer(day, true, null);
   $("checkNo").onclick = () => showAteGroups(day);
   show("stepCheck");
@@ -274,14 +287,17 @@ function showCheckIn(day) {
 
 // What I had instead: first the category, then the dish in it.
 function showAteGroups(day) {
-  $("ateTitle").textContent = "What did you have instead?";
+  $("ateTitle").textContent = "No problem! What did you have instead?";
   const buttons = Rules.GROUPS.map((group) => button(Rules.shownGroup(group), () => {
     const dishes = Rules.DISHES[group];
     if (dishes.length === 1) return answer(day, false, dishes[0]);  // pizza
     showAteDishes(day, group);
   }));
-  buttons.push(button("other", () => answer(day, false, "other")));
-  $("ateChoices").replaceChildren(...buttons);
+  buttons.push(button("other", () => answer(day, false, "other"), "pill quiet"));
+  const grid = document.createElement("div");
+  grid.className = "grid";
+  grid.replaceChildren(...buttons);
+  $("ateChoices").replaceChildren(grid);
   show("stepAte");
   window.scrollTo(0, 0);
 }
@@ -290,9 +306,12 @@ function showAteDishes(day, group) {
   $("ateTitle").textContent = `Which ${Rules.shownGroup(group)}?`;
   const buttons = Rules.DISHES[group].map((dish) => button(dish, () => answer(day, false, dish)));
   // Skip: keep only the category.
-  buttons.push(button("Skip", () => answer(day, false, null, group), "skip"));
-  buttons.push(button("Back", () => showAteGroups(day), "back"));
-  $("ateChoices").replaceChildren(...buttons);
+  buttons.push(button("Skip", () => answer(day, false, null, group), "pill quiet"));
+  buttons.push(button("Back", () => showAteGroups(day), "link"));
+  const list = document.createElement("div");
+  list.className = "list";
+  list.replaceChildren(...buttons);
+  $("ateChoices").replaceChildren(list);
   window.scrollTo(0, 0);
 }
 
@@ -323,7 +342,7 @@ $("file").onchange = async (event) => {
   today.guess = today.ranked[0];
   today.otherText = "";
 
-  $("guess").textContent = `Is this ${shown(today.guess.label)}?`;
+  $("guess").replaceChildren("I think this is ", bold(shown(today.guess.label)), ". Is that right?");
   show("stepGuess");
 };
 
@@ -333,13 +352,16 @@ $("no").onclick = () => {
   // The model's second guess comes first and bigger, then the rest, then
   // "other".
   const [, second, ...rest] = today.ranked;
-  const buttons = [button(shown(second.label), () => chooseLunch(second.label), "second")];
+  $("secondGuess").textContent = shown(second.label);
+  $("secondGuess").onclick = () => chooseLunch(second.label);
+  const buttons = [];
   for (const item of rest.sort((a, b) => shown(a.label).localeCompare(shown(b.label)))) {
     buttons.push(button(shown(item.label), () => chooseLunch(item.label)));
   }
-  buttons.push(button("other", () => show("stepOther")));
+  buttons.push(button("other", () => show("stepOther"), "pill quiet"));
   $("choices").replaceChildren(...buttons);
   show("stepCorrect");
+  window.scrollTo(0, 0);
 };
 
 $("otherSave").onclick = () => {
@@ -380,7 +402,7 @@ function showDinner() {
   const lunchText = lunch.chosen === "other"
     ? (lunch.otherText ? `other (${lunch.otherText})` : "other")
     : shown(lunch.chosen);
-  $("lunchWas").textContent = `Lunch: ${lunchText}`;
+  $("lunchWas").replaceChildren("Today's lunch was ", bold(lunchText), ". For dinner, how about…");
   $("dinner").textContent = suggestion;
   show("stepDinner");
 }
@@ -412,54 +434,84 @@ function showReport() {
     return c;
   };
   const head = document.createElement("tr");
-  head.append(...["Day", "Lunch", "Suggested", "Followed", "Ate"].map((t) => cell("th", t)));
+  head.append(...["Day", "Lunch", "Dinner"].map((t) => cell("th", t)));
   const rows = report.rows.map((row) => {
     const tr = document.createElement("tr");
     const [y, m, d] = row.day.split("-").map(Number);
     const name = new Date(y, m - 1, d).toLocaleDateString("en", { weekday: "short" });
-    tr.append(...[name, row.lunch, row.suggestion, row.followed, row.ate].map((t) => cell("td", t)));
+    tr.append(...[name, row.lunch, row.ate].map((t) => cell("td", t)));
     return tr;
   });
   $("reportTable").replaceChildren(head, ...rows);
   if (!rows.length) $("reportTable").replaceChildren(cell("caption", "Nothing yet this week."));
 
-  $("reportTop").replaceChildren(...report.ranking.map(({ group, times, dishes }) =>
-    cell("li", `${group}${dishes.length ? ` (${dishes.join(", ")})` : ""}: ${times} ` +
-               (times === 1 ? "time" : "times"))));
-  $("reportFollowed").textContent =
-    `You followed the suggestion ${report.followed} of ${report.answered} ` +
-    (report.answered === 1 ? "time." : "times.");
-  $("reportWeekend").textContent =
-    `For this weekend I suggest you eat ${weekend.map((w) => w.dish).join(" or ")}.`;
+  $("reportFollowed").replaceChildren("You followed the suggestion ",
+    bold(`${report.followed} of ${report.answered}`),
+    report.answered === 1 ? " time." : " times.");
+
+  // The podium: first place in the middle and tallest, second on the left,
+  // third on the right.
+  const places = [[1, 56], [0, 78], [2, 40]]
+    .filter(([place]) => report.ranking[place])
+    .map(([place, height]) => {
+      const { group, times, dishes } = report.ranking[place];
+      const step = document.createElement("div");
+      const block = document.createElement("div");
+      block.className = "block";
+      block.style.height = `${height}px`;
+      block.style.background = place === 0 ? "var(--clay)" : "#DDD0BF";
+      block.style.color = place === 0 ? "#FFFFFF" : "var(--fg)";
+      block.append(cell("span", String(times)), cell("span", times === 1 ? "time" : "times"));
+      const name = cell("p", group);
+      name.className = "name";
+      step.append(name);
+      if (dishes.length) {
+        const list = cell("p", dishes.join(", "));
+        list.className = "dishes";
+        step.append(list);
+      }
+      step.append(block);
+      return step;
+    });
+  if (places.length) $("reportTop").replaceChildren(...places);
+  else {
+    const none = cell("p", "Nothing yet this week.");
+    none.className = "empty";
+    $("reportTop").replaceChildren(none);
+  }
+  $("reportWeekend").textContent = weekend.map((w) => w.dish).join(" or ");
   $("report").hidden = false;
 }
 
-// The test button opens the report, and closes it when it is open.
-$("reportTest").onclick = () => {
-  if (!$("report").hidden) {
-    $("report").hidden = true;
-    return;
-  }
-  openReport();
-};
-
+// The weekly report slides up from the bottom; the bar button opens it, and
+// closes it when it is open.
 function openReport() {
   $("fridayNote").hidden = true;
   showReport();
-  $("report").scrollIntoView({ behavior: "smooth" });
+  $("reportTest").setAttribute("aria-expanded", "true");
+  requestAnimationFrame(() => requestAnimationFrame(() => $("report").classList.add("open")));
 }
+
+function closeReport() {
+  $("report").classList.remove("open");
+  $("reportTest").setAttribute("aria-expanded", "false");
+  setTimeout(() => {
+    if (!$("report").classList.contains("open")) $("report").hidden = true;
+  }, 300);
+}
+
+$("reportTest").onclick = () => ($("report").hidden ? openReport() : closeReport());
 $("fridayOpen").onclick = openReport;
-$("reportClose").onclick = () => {
-  $("report").hidden = true;
-  window.scrollTo({ top: 0, behavior: "smooth" });
-};
+$("reportClose").onclick = closeReport;
+$("reportDown").onclick = closeReport;
+$("reportShade").onclick = closeReport;
 
 $("clearHistory").onclick = () => {
   if (!confirm("Clear all lunches, suggestions and answers saved on this phone?")) return;
   localStorage.removeItem(STORE);
   store.days = {};
   store.weekend = {};
-  $("report").hidden = true;
+  closeReport();
   home();
 };
 
@@ -474,6 +526,7 @@ function home() {
   else show("stepPhoto");
   // Friday: a message that the report is ready; it opens when I tap it.
   $("fridayNote").hidden = !(new Date().getDay() === 5 && $("report").hidden);
+  window.scrollTo(0, 0);
 }
 
 home();
@@ -488,11 +541,11 @@ async function start() {
     if (!modelResponse.ok) throw new Error("model.json not found");
     model = await modelResponse.json();
 
-    $("pick").textContent = "Loading the model…";
+    $("pickText").textContent = "Loading the model…";
     session = await ort.InferenceSession.create("model.onnx", {
       executionProviders: ["wasm"],
     });
-    $("pick").textContent = "Photo of my lunch";
+    $("pickText").textContent = "My lunch";
     $("pick").disabled = false;
 
     const selfTestResponse = await fetch("selftest.json");
@@ -502,7 +555,7 @@ async function start() {
       $("selftest").textContent = "Model check: selftest.json is missing.";
     }
   } catch (error) {
-    $("pick").textContent = "The model could not be loaded";
+    $("pickText").textContent = "The model could not be loaded";
     $("selftest").className = "status bad";
     $("selftest").textContent = "Could not load model.json and model.onnx. " +
       "They have to be in the same folder as this page. (" + error.message + ")";

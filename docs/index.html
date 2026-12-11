@@ -2,175 +2,349 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dinner from lunch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F1EA">
+<title>SupPerla</title>
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
   :root {
-    --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --line: #e0e0e0;
-    --panel: #f7f7f7; --accent: #2f6fdb; --ok: #1d8a4e; --bad: #c23636;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181c; --fg: #ececec; --muted: #9aa0a6; --line: #2e3238;
-      --panel: #1e2126; --accent: #5b96f5; --ok: #46c07f; --bad: #ef6b6b;
-    }
+    --bg: #F6F1EA; --fg: #2E2823; --muted: #6B6158; --line: #D9CBBB;
+    --card: #FFFCF7; --clay: #A35E41; --bar: #EFE6DA;
+    --sheet: #EAE0D3; --part: #F7F1E9; --bubble-line: #E2D3C2;
+    --ok: #3C7A55; --bad: #A8362A;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 20px 16px 48px;
-    background: var(--bg); color: var(--fg);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                 "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.5;
-  }
-  main { max-width: 480px; margin: 0 auto; }
-  h1 { font-size: 1.4rem; margin: 0 0 16px; }
-  h2 { font-size: 1.15rem; margin: 0 0 12px; }
-  .card {
-    border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; background: var(--panel); margin-bottom: 16px;
-  }
   [hidden] { display: none !important; }
-  button {
-    font: inherit; padding: 12px 14px; border-radius: 10px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
-    cursor: pointer;
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: Nunito, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.45;
   }
-  button.main {
-    width: 100%; font-size: 1.1rem; padding: 16px;
-    background: var(--accent); border-color: var(--accent); color: #fff;
+  main {
+    max-width: 440px; margin: 0 auto;
+    padding: 40px 22px calc(120px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 22px;
   }
-  button:disabled { opacity: .5; cursor: default; }
-  .pair { display: flex; gap: 10px; }
-  .pair button { flex: 1; font-size: 1.05rem; }
-  .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-  .choices button { flex: 1 1 40%; }
-  .choices button.second {
-    flex-basis: 100%; font-size: 1.15rem; padding: 16px;
-    border-color: var(--accent); color: var(--accent);
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+
+  /* Title */
+  .day { margin: 0; font-size: 15px; font-weight: 600; color: var(--muted); }
+  h1 { margin: 2px 0 0; font-size: 32px; font-weight: 800; letter-spacing: -0.3px;
+       color: var(--muted); }
+  h1 .perla { color: var(--clay); }
+
+  /* Perla and her speech bubbles */
+  .says { display: flex; align-items: flex-end; gap: 12px; }
+  .says svg { flex-shrink: 0; display: block; }
+  .bubble {
+    position: relative; flex: 1; background: #FFFFFF;
+    border: 1.5px solid var(--bubble-line); border-radius: 22px;
+    padding: 14px 16px; font-size: 19px; font-weight: 700; line-height: 1.4;
+    box-shadow: 0 2px 8px rgba(60, 40, 20, .10);
   }
-  #photo { width: 100%; max-height: 260px; object-fit: cover;
-           border-radius: 10px; margin-bottom: 12px; }
-  .guess { font-size: 1.3rem; font-weight: 600; margin: 0 0 12px; }
-  .hint { color: var(--muted); font-size: .88rem; }
+  .bubble::before {     /* the tail, pointing at Perla on the left */
+    content: ""; position: absolute; left: -9px; bottom: 18px;
+    width: 16px; height: 16px; background: #FFFFFF;
+    border-left: 1.5px solid var(--bubble-line); border-bottom: 1.5px solid var(--bubble-line);
+    transform: rotate(45deg); border-bottom-left-radius: 3px;
+  }
+  .bubble b { color: var(--clay); }
+  .says.big { flex-direction: column; align-items: center; gap: 0; }
+  .says.big .bubble { flex: none; max-width: 310px; text-align: center; font-size: 20px; }
+  .says.big .bubble::before { left: calc(50% - 8px); bottom: -9px; transform: rotate(-45deg); }
+  .says.big svg { margin-top: 18px; }
+
+  /* Cards and buttons */
+  .card {
+    background: var(--card); border-radius: 24px; padding: 20px;
+    box-shadow: 0 1px 2px rgba(60, 40, 20, .06);
+  }
+  .pill {
+    min-height: 60px; padding: 10px 16px; border-radius: 999px;
+    border: 1.5px solid var(--line); background: var(--card);
+    font-size: 18px; font-weight: 700;
+  }
+  .pill.main { border: 0; background: var(--clay); color: #FFFFFF; }
+  .pill.second { min-height: 72px; border: 2px solid var(--clay); background: #FFFFFF;
+                 color: var(--clay); font-size: 21px; font-weight: 800; }
+  .pill.quiet { border-style: dashed; border-color: #C9B9A7; background: transparent;
+                color: #5E554C; }
+  .pair { display: flex; gap: 12px; }
+  .pair .pill { flex: 1; min-height: 68px; font-size: 19px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .list .pill { min-height: 64px; }
+  .label { margin: 0 0 -4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .link {
+    align-self: center; min-height: 48px; padding: 0 20px; border: 0;
+    background: transparent; color: #5E554C; font-size: 16px; font-weight: 700;
+  }
+
+  /* Home */
+  .lunch-button {
+    align-self: center; width: 220px; height: 136px; border: 0; border-radius: 50%;
+    background: var(--clay); color: #FFFFFF; font-size: 19px; font-weight: 800;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; box-shadow: 0 6px 16px rgba(122, 70, 48, .25);
+  }
+  .privacy { margin: -4px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* Photo, dinner */
+  #photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px;
+           display: block; }
+  .dish { text-align: center; padding: 30px 22px; }
+  .dish p { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -0.5px;
+            line-height: 1.1; }
   input[type=text] {
-    font: inherit; width: 100%; padding: 12px; border-radius: 10px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--fg);
-    margin-bottom: 10px;
+    font: inherit; font-size: 18px; width: 100%; min-height: 56px; padding: 12px 18px;
+    border-radius: 999px; border: 1.5px solid var(--line); background: #FFFFFF;
+    color: var(--fg);
   }
-  h3 { font-size: 1rem; margin: 16px 0 4px; }
-  .choices button.skip { flex-basis: 100%; border-style: dashed; }
-  .choices button.back { flex-basis: 100%; color: var(--muted); }
-  .group { font-size: .8rem; color: var(--muted); margin: 12px 0 6px; }
-  .group:first-child { margin-top: 0; }
-  .table { overflow-x: auto; }
-  table { border-collapse: collapse; font-size: .85rem; width: 100%; }
-  th, td { text-align: left; padding: 6px 6px 6px 0; border-bottom: 1px solid var(--line);
+
+  /* Friday */
+  .friday {
+    background: var(--clay); color: #FFFFFF; border-radius: 24px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .friday p { margin: 0; flex: 1; font-size: 19px; font-weight: 800; line-height: 1.3; }
+  .friday button {
+    min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0;
+    background: #FFFFFF; color: var(--clay); font-weight: 800;
+  }
+
+  /* Bottom bar */
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    background: var(--bar); border-radius: 24px 24px 0 0;
+    padding: 10px 22px calc(14px + env(safe-area-inset-bottom));
+  }
+  .bar button {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; max-width: 440px; margin: 0 auto; min-height: 56px; border: 0;
+    border-radius: 16px; background: transparent; font-size: 17px; font-weight: 700;
+  }
+
+  /* Weekly report: a sheet that slides up */
+  .shade {
+    position: fixed; inset: 0; z-index: 10; background: rgba(46, 40, 35, .32);
+    opacity: 0; transition: opacity .25s;
+  }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
+    max-height: calc(100% - 44px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--sheet); border-radius: 28px 28px 0 0;
+    padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+    transform: translateY(100%); transition: transform .3s ease;
+  }
+  .sheet-inner { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column;
+                 gap: 12px; }
+  .open .shade { opacity: 1; }
+  .open .sheet { transform: none; }
+  .handle { align-self: center; width: 44px; height: 5px; border-radius: 3px;
+            background: #C9B9A7; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+  .sheet-head h2 { margin: 0; font-size: 28px; font-weight: 800; }
+  .round {
+    width: 44px; height: 44px; border: 0; border-radius: 50%; background: #DDD0BF;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .part { background: var(--part); border-radius: 20px; padding: 14px 16px;
+          display: flex; flex-direction: column; gap: 8px; }
+  .part h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .6px;
+             text-transform: uppercase; color: var(--muted); }
+  .weekend { background: var(--clay); color: #FFFFFF; gap: 4px; }
+  .weekend h3, .weekend .lead { color: #F6E4D8; }
+  .weekend .lead { margin: 0; font-size: 15px; font-weight: 700; }
+  .weekend .what { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.3; }
+  th, td { text-align: left; padding: 7px 8px 7px 0; border-bottom: 1px solid #E2D6C8;
            vertical-align: top; }
-  ol { margin: 0; padding-left: 20px; }
-  #reportTest, #clearHistory, #reportClose { width: 100%; }
-  #clearHistory { margin-top: 10px; color: var(--bad); }
-  .status { font-size: .8rem; color: var(--muted); margin-top: 28px; }
+  th { font-size: 13px; font-weight: 700; color: #5E554C; }
+  td:first-child { font-weight: 700; }
+  .followed { margin: 0; font-size: 15px; color: #5E554C; }
+  .followed b { color: var(--fg); }
+  .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+  .podium > div { flex: 1; max-width: 120px; display: flex; flex-direction: column;
+                  align-items: center; gap: 4px; text-align: center; }
+  .podium .name { margin: 0; font-size: 14px; font-weight: 800; line-height: 1.2; }
+  .podium .dishes { margin: 0; font-size: 12px; color: #5E554C; line-height: 1.2; }
+  .podium .block { width: 100%; border-radius: 12px 12px 6px 6px; display: flex;
+                   flex-direction: column; align-items: center; justify-content: center; }
+  .podium .block span:first-child { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .podium .block span:last-child { font-size: 12px; font-weight: 700; }
+  .empty { margin: 0; color: #5E554C; }
+  .danger { color: var(--bad); }
+
+  .status { margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
   .status.ok { color: var(--ok); }
   .status.bad { color: var(--bad); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Dinner from lunch</h1>
+  <header>
+    <p class="day" id="today"></p>
+    <h1><span>Sup</span><span class="perla">Perla</span></h1>
+  </header>
 
   <!-- Friday: the report is ready -->
-  <section class="card note" id="fridayNote" hidden>
-    <p class="guess">Your Friday report is here!</p>
-    <button class="main" id="fridayOpen">See my report</button>
+  <section class="friday" id="fridayNote" hidden>
+    <p>Your Friday report is here!</p>
+    <button id="fridayOpen">See it</button>
   </section>
 
   <!-- 0. Check-in about the last suggestion -->
-  <section class="card" id="stepCheck" hidden>
-    <p class="hint" id="checkWhen"></p>
-    <p class="guess" id="checkQuestion"></p>
-    <div class="pair">
-      <button id="checkYes">Yes</button>
-      <button id="checkNo">No</button>
+  <section id="stepCheck" hidden>
+    <div class="says big">
+      <div class="bubble" id="checkQuestion"></div>
+      <span data-cat="gentle" data-size="200"></span>
+    </div>
+    <div class="pair" style="margin-top: 22px">
+      <button class="pill main" id="checkYes">Yes</button>
+      <button class="pill" id="checkNo">No</button>
     </div>
   </section>
 
   <!-- 0b. If not, what did I have instead? -->
-  <section class="card" id="stepAte" hidden>
-    <h2 id="ateTitle">What did you have instead?</h2>
-    <div class="choices" id="ateChoices"></div>
+  <section id="stepAte" hidden>
+    <div class="says">
+      <span data-cat="content" data-size="84"></span>
+      <div class="bubble" id="ateTitle"></div>
+    </div>
+    <div id="ateChoices" style="margin-top: 20px"></div>
   </section>
 
   <!-- 1. Photo of lunch -->
-  <section class="card" id="stepPhoto">
-    <button class="main" id="pick" disabled>Loading…</button>
+  <section id="stepPhoto">
+    <div class="says big">
+      <div class="bubble">Hi! Show me your lunch, and I'll think of a dinner.</div>
+      <span data-cat="friendly" data-size="230"></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 22px">
+      <button class="lunch-button" id="pick" disabled>
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>
+        <span id="pickText">Loading…</span>
+      </button>
+      <p class="privacy">Your photo stays on your phone.</p>
+    </div>
     <input type="file" id="file" accept="image/*" hidden>
-    <p class="hint">Take a photo of your lunch, or choose one you took. It stays
-      on your phone.</p>
   </section>
 
   <!-- 2. Is the guess right? -->
-  <section class="card" id="stepGuess" hidden>
-    <img id="photo" alt="your lunch">
-    <p class="guess" id="guess"></p>
-    <div class="pair">
-      <button id="yes">Yes</button>
-      <button id="no">No</button>
+  <section id="stepGuess" hidden>
+    <div class="card" style="padding: 14px"><img id="photo" alt="your lunch"></div>
+    <div class="says" style="margin-top: 20px">
+      <span data-cat="curious" data-size="96"></span>
+      <div class="bubble" id="guess"></div>
+    </div>
+    <div class="pair" style="margin-top: 20px">
+      <button class="pill main" id="yes">Yes</button>
+      <button class="pill" id="no">No</button>
     </div>
   </section>
 
   <!-- 3. If not, what was it? -->
-  <section class="card" id="stepCorrect" hidden>
-    <h2>What was it?</h2>
-    <div class="choices" id="choices"></div>
+  <section id="stepCorrect" hidden>
+    <div class="says">
+      <span data-cat="oops" data-size="84"></span>
+      <div class="bubble">Oops! What was it?</div>
+    </div>
+    <div class="list" style="margin-top: 20px">
+      <p class="label">Maybe it was</p>
+      <button class="pill second" id="secondGuess"></button>
+    </div>
+    <div class="grid" id="choices" style="margin-top: 12px"></div>
   </section>
 
   <!-- 4. "other": optional text -->
-  <section class="card" id="stepOther" hidden>
-    <h2>Do you want to write what you ate?</h2>
-    <input type="text" id="otherText" placeholder="for example: salad">
-    <div class="pair">
-      <button id="otherSave">Save</button>
-      <button id="otherSkip">Skip</button>
+  <section id="stepOther" hidden>
+    <div class="says">
+      <span data-cat="content" data-size="84"></span>
+      <div class="bubble">Do you want to write what you ate?</div>
+    </div>
+    <div class="list" style="margin-top: 20px">
+      <input type="text" id="otherText" placeholder="for example: bibimbap" aria-label="What you ate">
+      <div class="pair">
+        <button class="pill main" id="otherSave">Save</button>
+        <button class="pill quiet" id="otherSkip">Skip</button>
+      </div>
     </div>
   </section>
 
   <!-- 5. The dinner suggestion -->
-  <section class="card" id="stepDinner" hidden>
-    <p class="hint" id="lunchWas"></p>
-    <h2>For dinner</h2>
-    <p class="guess" id="dinner"></p>
-    <button id="again">Change lunch photo</button>
-  </section>
-
-  <!-- 5b. Change today's lunch? -->
-  <section class="card" id="stepChange" hidden>
-    <p class="guess">The new lunch photo will replace the previous one.</p>
-    <p>Change today's lunch photo?</p>
-    <div class="pair">
-      <button id="changeYes">Yes</button>
-      <button id="changeNo">No</button>
+  <section id="stepDinner" hidden>
+    <div class="says">
+      <span data-cat="content" data-size="110"></span>
+      <div class="bubble" id="lunchWas"></div>
+    </div>
+    <div class="card dish" style="margin-top: 20px"><p id="dinner"></p></div>
+    <div class="list" style="margin-top: 20px">
+      <button class="pill" id="again">Change lunch photo</button>
     </div>
   </section>
 
-  <!-- The weekly report: on Fridays, or with the test button -->
-  <section class="card" id="report" hidden>
-    <h2>This week</h2>
-    <div class="table"><table id="reportTable"></table></div>
-    <h3>Eaten most</h3>
-    <ol id="reportTop"></ol>
-    <p id="reportFollowed"></p>
-    <p class="guess" id="reportWeekend"></p>
-    <button id="reportClose">Close report</button>
+  <!-- 5b. Change today's lunch? -->
+  <section id="stepChange" hidden>
+    <div class="says">
+      <span data-cat="curious" data-size="96"></span>
+      <div class="bubble">The new lunch photo will replace the previous one. Change today's lunch photo?</div>
+    </div>
+    <div class="pair" style="margin-top: 20px">
+      <button class="pill main" id="changeYes">Yes</button>
+      <button class="pill" id="changeNo">No</button>
+    </div>
   </section>
-  <button id="reportTest">Weekly report (test)</button>
-  <button id="clearHistory">Clear history</button>
 
   <p class="status" id="selftest">Model check: running…</p>
 </main>
+
+<!-- Weekly report button, always at the bottom -->
+<nav class="bar">
+  <button id="reportTest" aria-expanded="false">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    Weekly report
+  </button>
+</nav>
+
+<!-- The weekly report sheet -->
+<div id="report" hidden>
+  <div class="shade" id="reportShade"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="sheet-inner">
+      <div class="handle" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="reportTitle">This week</h2>
+        <button class="round" id="reportDown" aria-label="Close the report">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <section class="part weekend">
+        <h3>This weekend</h3>
+        <p class="lead">I suggest you eat</p>
+        <p class="what" id="reportWeekend"></p>
+      </section>
+      <section class="part">
+        <h3>Your week</h3>
+        <table id="reportTable"></table>
+        <p class="followed" id="reportFollowed"></p>
+      </section>
+      <section class="part">
+        <h3>Eaten most</h3>
+        <div class="podium" id="reportTop"></div>
+      </section>
+      <button class="pill" id="reportClose">Close report</button>
+      <button class="link danger" id="clearHistory">Clear history</button>
+    </div>
+  </section>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
+<script src="cat.js?v=1"></script>
 <script src="rules.js?v=2"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
