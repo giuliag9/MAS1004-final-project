@@ -364,6 +364,12 @@ $("no").onclick = () => {
   window.scrollTo(0, 0);
 };
 
+// Back from "What was it?" to the guess, after a No by mistake.
+$("correctBack").onclick = () => {
+  show("stepGuess");
+  window.scrollTo(0, 0);
+};
+
 $("otherSave").onclick = () => {
   today.otherText = $("otherText").value.trim();
   chooseLunch("other");
