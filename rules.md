@@ -88,12 +88,15 @@ actual dinners were followed most and least:
 
 ## The Friday report
 
-1. A table of the week: for each day, lunch, the suggested dinner, whether I
-   followed it, and what I actually ate.
-2. The top 3 groups I ate most, with the dishes in parentheses, and how many
-   times I followed the suggestion. Lunches are known only by group, so the
-   dishes come from dinners.
-3. "For this weekend I suggest you eat ...".
+On Fridays a message says "Your Friday report is here!"; the report opens
+when I tap it. It can also be opened any day from the Weekly report bar.
+
+1. This weekend: "I suggest you eat ..." (the weekend suggestion above).
+2. Your week: a table with, for each day, the lunch and the dinner I actually
+   ate. Under it: "You followed the suggestion N of M times."
+3. Eaten most: the top 3 groups I ate most, as a podium (first place in the
+   middle), each with its dishes and how many times. Lunches are known only by
+   group, so the dishes come from dinners.
 
 ## Three example days
 
