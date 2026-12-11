@@ -1,6 +1,9 @@
-# MAS1004 final project
+# SupPerla
 
-A web app that suggests what to have for dinner, based on a photo of your lunch.
+MAS1004 final project.
+
+SupPerla is a web app that suggests what to have for dinner, based on a photo
+of your lunch. Its name joins "supper" and Perla, the cat chef in the app.
 
 ## Why
 
