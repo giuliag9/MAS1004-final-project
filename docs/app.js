@@ -446,6 +446,10 @@ function openReport() {
   $("report").scrollIntoView({ behavior: "smooth" });
 }
 $("fridayOpen").onclick = openReport;
+$("reportClose").onclick = () => {
+  $("report").hidden = true;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
 
 $("clearHistory").onclick = () => {
   if (!confirm("Clear all lunches, suggestions and answers saved on this phone?")) return;
