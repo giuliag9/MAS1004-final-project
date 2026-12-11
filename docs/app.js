@@ -268,28 +268,30 @@ function showCheckIn(day) {
   $("checkWhen").textContent = `${whenWas(day)} I suggested`;
   $("checkQuestion").textContent = `${store.days[day].suggestion}. Did you have it?`;
   $("checkYes").onclick = () => answer(day, true, null);
-  $("checkNo").onclick = () => {
-    // Every dinner option, by group, then "other" (no typing).
-    const parts = [];
-    for (const group of Rules.GROUPS) {
-      const label = document.createElement("p");
-      label.className = "group";
-      label.textContent = Rules.shownGroup(group);
-      const row = document.createElement("div");
-      row.className = "choices";
-      row.append(...Rules.DISHES[group].map((dish) => button(dish, () => answer(day, false, dish))));
-      parts.push(label, row);
-    }
-    const otherRow = document.createElement("div");
-    otherRow.className = "choices";
-    otherRow.style.marginTop = "16px";
-    otherRow.append(button("other", () => answer(day, false, "other")));
-    parts.push(otherRow);
-    $("ateChoices").replaceChildren(...parts);
-    show("stepAte");
-    window.scrollTo(0, 0);
-  };
+  $("checkNo").onclick = () => showAteGroups(day);
   show("stepCheck");
+}
+
+// What I had instead: first the category, then the dish in it.
+function showAteGroups(day) {
+  $("ateTitle").textContent = "What did you have instead?";
+  const buttons = Rules.GROUPS.map((group) => button(Rules.shownGroup(group), () => {
+    const dishes = Rules.DISHES[group];
+    if (dishes.length === 1) return answer(day, false, dishes[0]);  // pizza
+    showAteDishes(day, group);
+  }));
+  buttons.push(button("other", () => answer(day, false, "other")));
+  $("ateChoices").replaceChildren(...buttons);
+  show("stepAte");
+  window.scrollTo(0, 0);
+}
+
+function showAteDishes(day, group) {
+  $("ateTitle").textContent = `Which ${Rules.shownGroup(group)}?`;
+  const buttons = Rules.DISHES[group].map((dish) => button(dish, () => answer(day, false, dish)));
+  buttons.push(button("Back", () => showAteGroups(day), "back"));
+  $("ateChoices").replaceChildren(...buttons);
+  window.scrollTo(0, 0);
 }
 
 function answer(day, followed, ate) {
@@ -435,9 +437,15 @@ $("reportTest").onclick = () => {
     $("report").hidden = true;
     return;
   }
+  openReport();
+};
+
+function openReport() {
+  $("fridayNote").hidden = true;
   showReport();
   $("report").scrollIntoView({ behavior: "smooth" });
-};
+}
+$("fridayOpen").onclick = openReport;
 
 $("clearHistory").onclick = () => {
   if (!confirm("Clear all lunches, suggestions and answers saved on this phone?")) return;
@@ -451,10 +459,14 @@ $("clearHistory").onclick = () => {
 // What the page shows when it opens, and after a check-in.
 function home() {
   const day = unansweredDay();
-  if (day) return showCheckIn(day);
+  if (day) {
+    $("fridayNote").hidden = true;
+    return showCheckIn(day);
+  }
   if (store.days[todayDate()] && store.days[todayDate()].suggestion) showDinner();
   else show("stepPhoto");
-  if (new Date().getDay() === 5) showReport();  // Friday
+  // Friday: a message that the report is ready; it opens when I tap it.
+  $("fridayNote").hidden = !(new Date().getDay() === 5 && $("report").hidden);
 }
 
 home();

@@ -60,6 +60,7 @@
     margin-bottom: 10px;
   }
   h3 { font-size: 1rem; margin: 16px 0 4px; }
+  .choices button.back { flex-basis: 100%; color: var(--muted); }
   .group { font-size: .8rem; color: var(--muted); margin: 12px 0 6px; }
   .group:first-child { margin-top: 0; }
   .table { overflow-x: auto; }
@@ -78,6 +79,12 @@
 <main>
   <h1>Dinner from lunch</h1>
 
+  <!-- Friday: the report is ready -->
+  <section class="card note" id="fridayNote" hidden>
+    <p class="guess">Your Friday report is here!</p>
+    <button class="main" id="fridayOpen">See my report</button>
+  </section>
+
   <!-- 0. Check-in about the last suggestion -->
   <section class="card" id="stepCheck" hidden>
     <p class="hint" id="checkWhen"></p>
@@ -90,8 +97,8 @@
 
   <!-- 0b. If not, what did I have instead? -->
   <section class="card" id="stepAte" hidden>
-    <h2>What did you have instead?</h2>
-    <div id="ateChoices"></div>
+    <h2 id="ateTitle">What did you have instead?</h2>
+    <div class="choices" id="ateChoices"></div>
   </section>
 
   <!-- 1. Photo of lunch -->
@@ -162,6 +169,6 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
 <script src="rules.js?v=1"></script>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
