@@ -370,6 +370,13 @@ $("correctBack").onclick = () => {
   window.scrollTo(0, 0);
 };
 
+// Back from "Do you want to write what you ate?" to "What was it?".
+$("otherBack").onclick = () => {
+  $("otherText").value = "";
+  show("stepCorrect");
+  window.scrollTo(0, 0);
+};
+
 $("otherSave").onclick = () => {
   today.otherText = $("otherText").value.trim();
   chooseLunch("other");
