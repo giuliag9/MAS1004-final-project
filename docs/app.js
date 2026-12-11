@@ -289,14 +289,17 @@ function showAteGroups(day) {
 function showAteDishes(day, group) {
   $("ateTitle").textContent = `Which ${Rules.shownGroup(group)}?`;
   const buttons = Rules.DISHES[group].map((dish) => button(dish, () => answer(day, false, dish)));
+  // Skip: keep only the category.
+  buttons.push(button("Skip", () => answer(day, false, null, group), "skip"));
   buttons.push(button("Back", () => showAteGroups(day), "back"));
   $("ateChoices").replaceChildren(...buttons);
   window.scrollTo(0, 0);
 }
 
-function answer(day, followed, ate) {
+function answer(day, followed, ate, ateGroup = null) {
   store.days[day].followed = followed;
   store.days[day].ate = ate;
+  store.days[day].ateGroup = ateGroup;
   saveStore();
   if (!$("report").hidden) showReport();
   home();

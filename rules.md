@@ -65,6 +65,8 @@ Monday means from Thursday.
 - A suggestion I followed can be suggested again after 3 days.
 - A dinner I had instead of the suggestion (picked at the check-in) is not
   suggested that day nor the 2 days after.
+- If I pick only the category at the check-in (Skip), no dish of that
+  category is suggested that day nor the 2 days after.
 
 ## Weekend suggestions (Friday report)
 

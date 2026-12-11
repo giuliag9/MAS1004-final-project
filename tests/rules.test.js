@@ -127,6 +127,22 @@ test("Friday report of the example week", () => {
     assert.ok(!["rice with tuna", "tonkatsu", "kimchi jjigae"].includes(dish));
   }
 });
+test("only the category eaten instead (Skip): the whole category, that day and 2 after", () => {
+  const h = { "2026-12-08": { suggestion: "kimchi jjigae", followed: false, ate: null, ateGroup: "pasta" } };
+  for (const dish of R.DISHES.pasta) {
+    assert.ok(R.blocked(h, "2026-12-10", dish), dish);
+    assert.strictEqual(R.blocked(h, "2026-12-11", dish), null);
+  }
+  assert.strictEqual(R.blocked(h, "2026-12-10", "tonkatsu"), null);
+});
+test("Skip in the report: the category in the table, counted, no dish", () => {
+  const h = { "2026-12-08": { lunch: { chosen: "soup" }, suggestion: "kimchi jjigae", followed: false, ate: null, ateGroup: "noodles_ramen" } };
+  const r = R.weeklyReport(h, "2026-12-11", () => 0);
+  assert.strictEqual(r.rows[0].ate, "noodles/ramen");
+  const noodles = r.ranking.find((x) => x.group === "noodles/ramen");
+  assert.strictEqual(noodles.times, 1);
+  assert.deepStrictEqual(noodles.dishes, []);
+});
 test("mondayOf", () => {
   assert.strictEqual(R.mondayOf("2026-12-11"), "2026-12-07");
   assert.strictEqual(R.mondayOf("2026-12-13"), "2026-12-07");

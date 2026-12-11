@@ -7,7 +7,9 @@
 //                  chosen: the group I confirmed or picked, or "other",
 //     suggestion: "rice with tuna"             the dish suggested for dinner
 //     followed:   true | false | null          from the next check-in
-//     ate:        "ramen" | "other" | null     when I did not follow it }
+//     ate:        "ramen" | "other" | null     when I did not follow it
+//     ateGroup:   "pasta"                      when I chose only the category
+//                                              (Skip), and no dish }
 // `random` is a function giving numbers in [0, 1), like Math.random.
 
 (function (exports) {
@@ -102,6 +104,15 @@
     return null;
   }
 
+  // The group of that dinner: from the dish, or the category alone when I
+  // skipped the dish. Null when unknown or "other".
+  function groupEaten(entry) {
+    const dish = dinnerEaten(entry);
+    if (dish) return GROUP_OF[dish];
+    if (entry.followed === false && entry.ateGroup) return entry.ateGroup;
+    return null;
+  }
+
   // Why `dish` may not be suggested today, or null (rules.md, "Repeating
   // suggestions", and kimbap at most once a week).
   function blocked(history, today, dish) {
@@ -114,6 +125,10 @@
       if (entry.suggestion === dish && gap < 3) return "suggested recently";
       // Eaten instead of the suggestion: not that day nor the 2 days after.
       if (entry.followed === false && entry.ate === dish && gap < 3) return "eaten recently";
+      // Only the category given (Skip): the whole category, for the same days.
+      if (entry.followed === false && !entry.ate && entry.ateGroup === GROUP_OF[dish] && gap < 3) {
+        return "category eaten recently";
+      }
       // Kimbap: at most once a week for dinner.
       if (GROUP_OF[dish] === "kimbap" && GROUP_OF[entry.suggestion] === "kimbap" && gap < 7) {
         return "kimbap this week";
@@ -171,8 +186,8 @@
     const recent = new Set();
     days.filter((day) => history[day].lunch && history[day].lunch.chosen !== "other")
       .slice(-2).forEach((day) => recent.add(history[day].lunch.chosen));
-    days.filter((day) => dinnerEaten(history[day]))
-      .slice(-2).forEach((day) => recent.add(GROUP_OF[dinnerEaten(history[day])]));
+    days.filter((day) => groupEaten(history[day]))
+      .slice(-2).forEach((day) => recent.add(groupEaten(history[day])));
 
     let pool = open.filter((dish) => !recent.has(GROUP_OF[dish]));
     if (!pool.length) pool = open.length ? open : allDishes();
@@ -201,7 +216,8 @@
         : shownGroup(entry.lunch.chosen);
       const followed = entry.followed === true ? "yes" : entry.followed === false ? "no" : "";
       const ate = entry.followed === true ? entry.suggestion
-        : entry.followed === false ? (entry.ate || "") : "";
+        : entry.followed === false
+          ? (entry.ate || (entry.ateGroup ? shownGroup(entry.ateGroup) : "")) : "";
       return { day, lunch, suggestion: entry.suggestion || "", followed, ate };
     });
 
@@ -212,11 +228,10 @@
     for (const day of days) {
       const entry = history[day];
       if (entry.lunch && entry.lunch.chosen !== "other") count[entry.lunch.chosen] += 1;
+      const group = groupEaten(entry);
+      if (group) count[group] += 1;
       const dinner = dinnerEaten(entry);
-      if (dinner) {
-        count[GROUP_OF[dinner]] += 1;
-        dishes[GROUP_OF[dinner]][dinner] = (dishes[GROUP_OF[dinner]][dinner] || 0) + 1;
-      }
+      if (dinner) dishes[group][dinner] = (dishes[group][dinner] || 0) + 1;
     }
     const ranking = GROUPS.filter((group) => count[group] > 0)
       .sort((a, b) => count[b] - count[a] || a.localeCompare(b))
