@@ -89,13 +89,16 @@ actual dinners were followed most and least:
   suggested the day before (on Friday: not Thursday's).
 - The weekend suggestion is chosen the first time I open the report on Friday
   or later, from the week so far, and then stays the same until Sunday, even
-  when I add lunches or check-in answers. Before Friday the report says that
-  the weekend suggestion comes on Friday.
+  when I add lunches or check-in answers. Before Friday the report shows last
+  weekend's suggestion, and says that the next one comes on Friday.
 
 ## The Friday report
 
 On Fridays a message says "Your Friday report is here!"; the report opens
-when I tap it. It can also be opened any day from the Weekly report bar.
+when I tap it. It can also be opened any day from the Weekly report bar. From
+Friday to Sunday it shows this week ("This week"). From Monday to Thursday it
+shows last week, Monday to Sunday ("Last week"), with last weekend's
+suggestion and under it "Next suggestion comes on Friday."
 
 1. This weekend: "I suggest you eat ..." (the weekend suggestion above).
 2. Your week: a table with, for each day, the lunch and the dinner I actually

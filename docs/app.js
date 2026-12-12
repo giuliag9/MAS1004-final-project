@@ -430,20 +430,24 @@ $("changeNo").onclick = () => show("stepDinner");
 // --- The weekly report.
 
 function showReport() {
-  const day = todayDate();
-  const report = Rules.weeklyReport(store.days, day);
-  // The weekend suggestion is chosen the first time the report is opened on
-  // Friday or later, from the week so far, and then stays the same until
-  // Sunday. Before Friday there is none yet.
+  // From Friday to Sunday the report shows this week. Monday to Thursday it
+  // shows last week, Monday to Sunday, with last weekend's suggestion.
   const weekday = new Date().getDay();              // Sunday 0, Friday 5
   const fromFriday = weekday === 5 || weekday === 6 || weekday === 0;
-  // (Keyed "week of" the Monday: older versions kept entries under plain dates.)
+  const today = todayDate();
+  const lastDay = fromFriday ? today : Rules.addDays(Rules.mondayOf(today), -1);  // last Sunday
+  const report = Rules.weeklyReport(store.days, lastDay);
+  // The weekend suggestion is chosen the first time the report is opened on
+  // Friday or later, from the week so far, and then stays the same until
+  // Sunday. (Keyed "week of" the Monday: older versions kept entries under
+  // plain dates.)
   const key = `week of ${report.monday}`;
   if (fromFriday && !store.weekend[key]) {
     store.weekend[key] = { picks: report.weekend };
     saveStore();
   }
-  const weekend = fromFriday ? store.weekend[key].picks : null;
+  const weekend = store.weekend[key] ? store.weekend[key].picks : null;
+  const nothing = fromFriday ? "Nothing yet this week." : "Nothing last week.";
 
   const cell = (tag, text) => {
     const c = document.createElement(tag);
@@ -460,7 +464,7 @@ function showReport() {
     return tr;
   });
   $("reportTable").replaceChildren(head, ...rows);
-  if (!rows.length) $("reportTable").replaceChildren(cell("caption", "Nothing yet this week."));
+  if (!rows.length) $("reportTable").replaceChildren(cell("caption", nothing));
 
   $("reportFollowed").replaceChildren("You followed the suggestion ",
     bold(`${report.followed} of ${report.answered}`),
@@ -492,13 +496,16 @@ function showReport() {
     });
   if (places.length) $("reportTop").replaceChildren(...places);
   else {
-    const none = cell("p", "Nothing yet this week.");
+    const none = cell("p", nothing);
     none.className = "empty";
     $("reportTop").replaceChildren(none);
   }
-  $("reportLead").textContent = weekend ? "I suggest you eat" : "Your weekend suggestion comes on Friday.";
+  $("reportTitle").textContent = fromFriday ? "This week" : "Last week";
+  $("reportWeekendTitle").textContent = fromFriday ? "This weekend" : "Last weekend";
+  $("reportLead").textContent = fromFriday ? "I suggest you eat" : "I suggested";
   $("reportWeekend").textContent = weekend ? weekend.map((w) => w.dish).join(" or ") : "";
-  $("reportWeekend").hidden = !weekend;
+  $("reportLead").hidden = $("reportWeekend").hidden = !weekend;
+  $("reportNext").hidden = fromFriday;
   $("report").hidden = false;
 }
 
