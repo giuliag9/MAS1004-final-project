@@ -80,7 +80,9 @@ actual dinners were followed most and least:
 
 - Don't suggest the least followed one, nor the most followed one.
 - Suggest the group I ate least this week, counting both lunches and dinners,
-  unless it is noodles/ramen or sandwich/burgers. Then a dish from that group.
+  unless it is noodles/ramen, sandwich/burgers or kimbap: at the weekend I have
+  more time, so it is better to suggest more complete meals. Then a dish from
+  that group.
 - If several groups were eaten equally little, suggest at most 2 of them,
   chosen at random among those.
 - If every group is excluded, choose at random, but not what I ate or was

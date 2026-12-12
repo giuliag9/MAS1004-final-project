@@ -127,6 +127,20 @@ test("Friday report of the example week", () => {
     assert.ok(!["rice with tuna", "tonkatsu", "kimchi jjigae"].includes(dish));
   }
 });
+test("weekend: never noodles/ramen, sandwich/burgers or kimbap, even when eaten least", () => {
+  // Only salad, kimbap, noodles and sandwiches were not eaten this week.
+  const h = {};
+  const eaten = ["rice with tuna", "pomodoro pasta", "chicken porridge", "kimchi jjigae", "tonkatsu"];
+  eaten.forEach((dish, i) => {
+    h[R.addDays("2026-12-07", i)] = { lunch: { chosen: "eggs" }, suggestion: dish, followed: true };
+  });
+  h["2026-12-07"].suggestion = "pizza";
+  for (let i = 0; i < 50; i++) {
+    for (const { group } of R.weeklyReport(h, "2026-12-11", () => i / 50).weekend) {
+      assert.ok(!["noodles_ramen", "sandwich_burgers", "kimbap"].includes(group), group);
+    }
+  }
+});
 test("only the category eaten instead (Skip): the whole category, that day and 2 after", () => {
   const h = { "2026-12-08": { suggestion: "kimchi jjigae", followed: false, ate: null, ateGroup: "pasta" } };
   for (const dish of R.DISHES.pasta) {

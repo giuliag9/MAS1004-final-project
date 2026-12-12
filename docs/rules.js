@@ -264,9 +264,11 @@
       for (const [dish, n] of Object.entries(tally)) if (most > 0 && n === most) excluded.add(dish);
     }
 
-    // The groups eaten least, not noodles/ramen or sandwich/burgers, that
-    // still have a dish left. At most 2 of them, at random among the tied.
-    const groups = GROUPS.filter((group) => group !== "noodles_ramen" && group !== "sandwich_burgers")
+    // The groups eaten least, not noodles/ramen, sandwich/burgers or kimbap
+    // (more complete meals at the weekend), that still have a dish left. At
+    // most 2 of them, at random among the tied.
+    const notWeekend = ["noodles_ramen", "sandwich_burgers", "kimbap"];
+    const groups = GROUPS.filter((group) => !notWeekend.includes(group))
       .filter((group) => DISHES[group].some((dish) => !excluded.has(dish)));
     if (groups.length) {
       const least = Math.min(...groups.map((group) => count[group]));
