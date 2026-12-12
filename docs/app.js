@@ -297,7 +297,12 @@ function showAteGroups(day) {
   const grid = document.createElement("div");
   grid.className = "grid";
   grid.replaceChildren(...buttons);
-  $("ateChoices").replaceChildren(grid);
+  // Back to "Did you have it?", after a No by mistake.
+  const back = document.createElement("div");
+  back.className = "list";
+  back.style.marginTop = "12px";
+  back.append(button("Back", () => { showCheckIn(day); window.scrollTo(0, 0); }, "link"));
+  $("ateChoices").replaceChildren(grid, back);
   show("stepAte");
   window.scrollTo(0, 0);
 }
