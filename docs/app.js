@@ -432,14 +432,18 @@ $("changeNo").onclick = () => show("stepDinner");
 function showReport() {
   const day = todayDate();
   const report = Rules.weeklyReport(store.days, day);
-  // The weekend suggestion is kept, so it does not change each time the page
-  // is opened. It is chosen again only when the week's history changes.
-  const basis = JSON.stringify(report.rows);
-  if (!store.weekend[day] || store.weekend[day].basis !== basis) {
-    store.weekend[day] = { basis, picks: report.weekend };
+  // The weekend suggestion is chosen the first time the report is opened on
+  // Friday or later, from the week so far, and then stays the same until
+  // Sunday. Before Friday there is none yet.
+  const weekday = new Date().getDay();              // Sunday 0, Friday 5
+  const fromFriday = weekday === 5 || weekday === 6 || weekday === 0;
+  // (Keyed "week of" the Monday: older versions kept entries under plain dates.)
+  const key = `week of ${report.monday}`;
+  if (fromFriday && !store.weekend[key]) {
+    store.weekend[key] = { picks: report.weekend };
     saveStore();
   }
-  const weekend = store.weekend[day].picks;
+  const weekend = fromFriday ? store.weekend[key].picks : null;
 
   const cell = (tag, text) => {
     const c = document.createElement(tag);
@@ -492,7 +496,9 @@ function showReport() {
     none.className = "empty";
     $("reportTop").replaceChildren(none);
   }
-  $("reportWeekend").textContent = weekend.map((w) => w.dish).join(" or ");
+  $("reportLead").textContent = weekend ? "I suggest you eat" : "Your weekend suggestion comes on Friday.";
+  $("reportWeekend").textContent = weekend ? weekend.map((w) => w.dish).join(" or ") : "";
+  $("reportWeekend").hidden = !weekend;
   $("report").hidden = false;
 }
 

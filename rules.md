@@ -87,6 +87,10 @@ actual dinners were followed most and least:
   chosen at random among those.
 - If every group is excluded, choose at random, but not what I ate or was
   suggested the day before (on Friday: not Thursday's).
+- The weekend suggestion is chosen the first time I open the report on Friday
+  or later, from the week so far, and then stays the same until Sunday, even
+  when I add lunches or check-in answers. Before Friday the report says that
+  the weekend suggestion comes on Friday.
 
 ## The Friday report
 
