@@ -48,7 +48,7 @@ food.
 ## Something I don't want today
 
 After the lunch is confirmed, the app asks whether there is something I don't
-want for dinner today. I can pick up to 2 categories, or Skip. No dish of those
+want for dinner today, Yes or No. If Yes, I can pick up to 2 categories. No dish of those
 categories is suggested that day; from the next day they can be suggested again
 as usual. If my picks leave no dish that may follow this lunch, they are
 ignored.

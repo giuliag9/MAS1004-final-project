@@ -282,15 +282,26 @@
   </section>
 
   <!-- 4b. Anything I don't want for dinner today? -->
+  <section id="stepNotAsk" hidden>
+    <div class="says">
+      <span data-cat="curious" data-size="96"></span>
+      <div class="bubble">Is there something you don't want for dinner today?</div>
+    </div>
+    <div class="pair" style="margin-top: 20px">
+      <button class="pill main" id="notYes">Yes</button>
+      <button class="pill" id="notNo">No</button>
+    </div>
+  </section>
+
   <section id="stepNot" hidden>
     <div class="says">
       <span data-cat="curious" data-size="96"></span>
-      <div class="bubble">Is there something you don't want for dinner today? Pick up to 2.</div>
+      <div class="bubble">What don't you want today? Pick up to 2.</div>
     </div>
     <div class="grid" id="notChoices" style="margin-top: 20px"></div>
-    <div class="pair" style="margin-top: 16px">
+    <div class="list" style="margin-top: 16px">
       <button class="pill main" id="notDone">Done</button>
-      <button class="pill quiet" id="notSkip">Skip</button>
+      <button class="link" id="notBack">Back</button>
     </div>
   </section>
 
@@ -365,6 +376,6 @@
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
 <script src="cat.js?v=1"></script>
 <script src="rules.js?v=4"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

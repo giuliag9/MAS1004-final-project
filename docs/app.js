@@ -235,7 +235,7 @@ const today = {
 
 function show(...steps) {
   for (const id of ["stepCheck", "stepAte", "stepPhoto", "stepGuess", "stepCorrect",
-                    "stepOther", "stepNot", "stepDinner", "stepChange"]) {
+                    "stepOther", "stepNotAsk", "stepNot", "stepDinner", "stepChange"]) {
     $(id).hidden = !steps.includes(id);
   }
 }
@@ -392,7 +392,7 @@ $("otherSkip").onclick = () => {
 };
 
 // The lunch is known: first ask whether there is something I don't want for
-// dinner today (up to 2 categories, or Skip).
+// dinner today. No: straight to the suggestion. Yes: up to 2 categories.
 function chooseLunch(label) {
   $("otherText").value = "";
   const picked = new Set();
@@ -411,8 +411,10 @@ function chooseLunch(label) {
   });
   $("notChoices").replaceChildren(...buttons);
   $("notDone").onclick = () => suggestFor(label, [...picked]);
-  $("notSkip").onclick = () => suggestFor(label, []);
-  show("stepNot");
+  $("notYes").onclick = () => { show("stepNot"); window.scrollTo(0, 0); };
+  $("notNo").onclick = () => suggestFor(label, []);
+  $("notBack").onclick = () => { show("stepNotAsk"); window.scrollTo(0, 0); };
+  show("stepNotAsk");
   window.scrollTo(0, 0);
 }
 
