@@ -75,6 +75,7 @@
                 color: #5E554C; }
   .pair { display: flex; gap: 12px; }
   .pair .pill { flex: 1; min-height: 68px; font-size: 19px; }
+  .pill.picked { border-color: var(--clay); background: var(--clay); color: #FFFFFF; }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .list { display: flex; flex-direction: column; gap: 10px; }
   .list .pill { min-height: 64px; }
@@ -280,6 +281,19 @@
     </div>
   </section>
 
+  <!-- 4b. Anything I don't want for dinner today? -->
+  <section id="stepNot" hidden>
+    <div class="says">
+      <span data-cat="curious" data-size="96"></span>
+      <div class="bubble">Is there something you don't want for dinner today? Pick up to 2.</div>
+    </div>
+    <div class="grid" id="notChoices" style="margin-top: 20px"></div>
+    <div class="pair" style="margin-top: 16px">
+      <button class="pill main" id="notDone">Done</button>
+      <button class="pill quiet" id="notSkip">Skip</button>
+    </div>
+  </section>
+
   <!-- 5. The dinner suggestion -->
   <section id="stepDinner" hidden>
     <div class="says">
@@ -350,7 +364,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.wasm.min.js"></script>
 <script src="cat.js?v=1"></script>
-<script src="rules.js?v=3"></script>
-<script src="app.js?v=18"></script>
+<script src="rules.js?v=4"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

@@ -235,7 +235,7 @@ const today = {
 
 function show(...steps) {
   for (const id of ["stepCheck", "stepAte", "stepPhoto", "stepGuess", "stepCorrect",
-                    "stepOther", "stepDinner", "stepChange"]) {
+                    "stepOther", "stepNot", "stepDinner", "stepChange"]) {
     $(id).hidden = !steps.includes(id);
   }
 }
@@ -391,14 +391,38 @@ $("otherSkip").onclick = () => {
   chooseLunch("other");
 };
 
-// The lunch is known: suggest a dinner and remember both. A second photo on
-// the same day replaces the first.
+// The lunch is known: first ask whether there is something I don't want for
+// dinner today (up to 2 categories, or Skip).
 function chooseLunch(label) {
   $("otherText").value = "";
+  const picked = new Set();
+  const buttons = Rules.GROUPS.map((group) => {
+    const b = button(Rules.shownGroup(group), () => {
+      if (picked.has(group)) picked.delete(group);
+      else if (picked.size < 2) picked.add(group);
+      for (const [g, other] of buttons.map((x, i) => [Rules.GROUPS[i], x])) {
+        other.classList.toggle("picked", picked.has(g));
+        other.setAttribute("aria-pressed", picked.has(g));
+        other.disabled = picked.size === 2 && !picked.has(g);
+      }
+    });
+    b.setAttribute("aria-pressed", "false");
+    return b;
+  });
+  $("notChoices").replaceChildren(...buttons);
+  $("notDone").onclick = () => suggestFor(label, [...picked]);
+  $("notSkip").onclick = () => suggestFor(label, []);
+  show("stepNot");
+  window.scrollTo(0, 0);
+}
+
+// Suggest a dinner and remember it with the lunch. A second photo on the
+// same day replaces the first. The "not today" categories count only today.
+function suggestFor(label, notToday) {
   const day = todayDate();
   const history = { ...store.days };
   delete history[day];
-  const { dish } = Rules.suggestDinner(history, day, label);
+  const { dish } = Rules.suggestDinner(history, day, label, Math.random, notToday);
   store.days[day] = {
     lunch: {
       guess: today.guess.label,
@@ -406,12 +430,14 @@ function chooseLunch(label) {
       chosen: label,
       otherText: label === "other" ? today.otherText : "",
     },
+    notToday,
     suggestion: dish,
     followed: null,
     ate: null,
   };
   saveStore();
   showDinner();
+  window.scrollTo(0, 0);
   if (!$("report").hidden) showReport();
 }
 

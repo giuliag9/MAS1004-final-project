@@ -45,6 +45,14 @@ the suggestions come from the other allowed groups.
 Kimbap is suggested for dinner at most once a week: it is more of a lunch
 food.
 
+## Something I don't want today
+
+After the lunch is confirmed, the app asks whether there is something I don't
+want for dinner today. I can pick up to 2 categories, or Skip. No dish of those
+categories is suggested that day; from the next day they can be suggested again
+as usual. If my picks leave no dish that may follow this lunch, they are
+ignored.
+
 ## Choosing one dish
 
 - At the beginning, with no history, choose at random among the allowed

@@ -150,12 +150,19 @@
   // ---------------------------------------------------------------- daily
 
   // The dinner suggestion for today, after a lunch of group `lunch` (or
-  // "other"). Returns { dish, group, why }.
-  function suggestDinner(history, today, lunch, random = Math.random) {
-    const open = allDishes().filter((dish) => !blocked(history, today, dish));
+  // "other"). `notToday`: at most 2 groups I don't want for dinner today.
+  // Returns { dish, group, why }.
+  function suggestDinner(history, today, lunch, random = Math.random, notToday = []) {
+    const wanted = (dish) => !notToday.includes(GROUP_OF[dish]);
+    // If my "not today" groups leave nothing at all, they are ignored.
+    if (!allDishes().some(wanted) ||
+        (lunch !== "other" && !allDishes().some((d) => wanted(d) && !AFTER[lunch].dont.includes(GROUP_OF[d])))) {
+      notToday = [];
+    }
+    const open = allDishes().filter((dish) => wanted(dish) && !blocked(history, today, dish));
     const weight = (dish) => (timesFollowed(history, today, dish) > 0 ? 2 : 1);
 
-    if (lunch === "other") return afterOther(history, today, open, random);
+    if (lunch === "other") return afterOther(history, today, open, random, allDishes().filter(wanted));
 
     const rule = AFTER[lunch];
     const allowed = open.filter((dish) => !rule.dont.includes(GROUP_OF[dish]));
@@ -171,7 +178,7 @@
       why = "allowed after this lunch (no preferred dish left)";
     } else {
       // Every allowed dish was suggested or eaten recently: ignore that.
-      const fallback = allDishes().filter((d) => !rule.dont.includes(GROUP_OF[d]));
+      const fallback = allDishes().filter((d) => wanted(d) && !rule.dont.includes(GROUP_OF[d]));
       dish = pickWeighted(fallback, weight, random);
       why = "every allowed dish was recent";
     }
@@ -181,7 +188,7 @@
   // After an "other" lunch: a group different from the last 2 lunches and
   // the last 2 dinners, and in it the dish followed most. With no history,
   // at random.
-  function afterOther(history, today, open, random) {
+  function afterOther(history, today, open, random, everything = allDishes()) {
     const days = pastDays(history, today);
     const recent = new Set();
     days.filter((day) => history[day].lunch && history[day].lunch.chosen !== "other")
@@ -190,7 +197,7 @@
       .slice(-2).forEach((day) => recent.add(groupEaten(history[day])));
 
     let pool = open.filter((dish) => !recent.has(GROUP_OF[dish]));
-    if (!pool.length) pool = open.length ? open : allDishes();
+    if (!pool.length) pool = open.length ? open : everything;
     const followed = pool.map((dish) => [dish, timesFollowed(history, today, dish)]);
     const most = Math.max(...followed.map(([, n]) => n));
     if (most > 0) {

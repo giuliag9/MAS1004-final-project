@@ -141,6 +141,31 @@ test("weekend: never noodles/ramen, sandwich/burgers or kimbap, even when eaten 
     }
   }
 });
+test("not today: up to 2 categories are not suggested that day", () => {
+  // After pasta: meat, eggs and soup are preferred; leave out meat and soup.
+  const seen = new Set();
+  for (let i = 0; i < 400; i++) {
+    seen.add(R.suggestDinner({}, "2026-12-07", "pasta", () => i / 400, ["meat", "soup"]).dish);
+  }
+  assert.deepStrictEqual(sorted([...seen]), sorted(["boiled eggs", "omelette"]));
+  // The next day nothing is remembered: meat can come back.
+  assert.ok(possible({}, "2026-12-08", "pasta").includes("tonkatsu"));
+});
+test("not today: also after an other lunch, and in the fallback", () => {
+  for (let i = 0; i < 100; i++) {
+    const { group } = R.suggestDinner({}, "2026-12-07", "other", () => i / 100, ["meat", "pasta"]);
+    assert.ok(!["meat", "pasta"].includes(group), group);
+  }
+  // Everything suggested yesterday: the fallback still leaves them out.
+  const h = {};
+  Object.values(R.DISHES).flat().forEach((dish, i) => {
+    h[R.addDays("2026-12-06", -i % 2)] = { suggestion: dish, followed: true };
+  });
+  for (let i = 0; i < 100; i++) {
+    const { group } = R.suggestDinner(h, "2026-12-07", "eggs", () => i / 100, ["pasta", "soup"]);
+    assert.ok(!["pasta", "soup"].includes(group), group);
+  }
+});
 test("only the category eaten instead (Skip): the whole category, that day and 2 after", () => {
   const h = { "2026-12-08": { suggestion: "kimchi jjigae", followed: false, ate: null, ateGroup: "pasta" } };
   for (const dish of R.DISHES.pasta) {
